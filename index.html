@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>Nihongo 7 Hari</title>
+<title>Nihongo 8 Minggu</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
 <style>
 *{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}:root{color-scheme:light}
@@ -54,17 +54,32 @@ progress{height:6px;border-radius:99px;overflow:hidden;background:var(--glass)}p
 @media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
 :root{color-scheme:light;--base:#f6efe2;--bg:#f6efe2;--card:#fbf6ec;--fg:#2b2620;--ai:#3a3229;--on:#fffaf0;--mut:#665c4f;--line:#e4d9c5;--glass:rgb(255 252 244/.5);--edge:rgb(255 255 255/.9);--b1:#f0dcb8;--b2:#f3d3c4;--b3:#e9e1c6}
 button,#card,details{box-shadow:inset 0 1px 1px var(--edge),0 8px 24px rgb(110 85 50/.14)}
+#dd{position:relative;z-index:5}
+#weekbtn{width:100%;min-height:52px;padding:0 44px 0 20px;text-align:left;font-weight:700;font-size:1rem;border-radius:18px}
+#weekbtn::after{content:"";position:absolute;right:22px;top:21px;width:7px;height:7px;border:solid var(--fg);border-width:0 2px 2px 0;transform:rotate(45deg)}
+#weekbtn[aria-expanded="true"]::after{top:25px;transform:rotate(225deg)}
+#weekbtn:active{transform:none}
+#weeks{position:absolute;top:calc(100% + 8px);left:0;right:0;display:grid;gap:2px;padding:8px;background:rgb(255 250 238/.55);border:1px solid var(--edge);border-radius:24px;-webkit-backdrop-filter:blur(22px) saturate(180%);backdrop-filter:blur(22px) saturate(180%);box-shadow:inset 0 1px 1px var(--edge),inset 0 -1px 1px rgb(255 255 255/.4),0 16px 40px rgb(110 85 50/.22)}
+#weeks button{text-align:left;padding:8px 14px;border:0;border-radius:12px;background:transparent;box-shadow:none;-webkit-backdrop-filter:none;backdrop-filter:none}
+#weeks button:hover{background:rgb(255 255 255/.55)}
+#weeks button[aria-pressed="true"]{background:rgb(58 50 41/.82);color:var(--on);box-shadow:inset 0 1px 1px rgb(255 255 255/.45)}
+button:focus-visible{outline-color:#8a7558}
+.pad{position:relative;width:min(100%,340px);aspect-ratio:1;margin:auto;background:#fffaf0;border:1px solid var(--line);border-radius:28px;overflow:hidden}
+.pad span{position:absolute;inset:0;display:grid;place-content:center;font-family:var(--k);line-height:1.2;white-space:nowrap;opacity:.16}
+.pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
+#mw{flex:1}
 </style>
 </head>
 <body>
 <main>
-<header><h1>Nihongo 7 Hari <span lang="ja" style="font-family:var(--k);color:var(--shu)">日本語</span></h1>
+<header><h1>Nihongo 8 Minggu <span lang="ja" style="font-family:var(--k);color:var(--shu)">日本語</span></h1>
 <p class="mut">Belajar dasar bahasa Jepang, sekitar 30–45 menit per hari.</p></header>
-<ol class="how"><li>Pilih hari</li><li>Pelajari kartu</li><li>Kerjakan kuis</li></ol>
+<ol class="how"><li>Pilih minggu dan hari</li><li>Pelajari kartu</li><li>Kerjakan kuis</li></ol>
+<div id="dd"><button id="weekbtn" aria-expanded="false" aria-controls="weeks"></button><div id="weeks" hidden></div></div>
 <nav class="days" id="days" aria-label="Pilih hari"></nav>
 <section><h2 id="title"></h2><p class="mut" id="tip"></p></section>
 <div><progress id="bar" value="0" max="1" aria-label="Kartu dihafal"></progress><p class="mut" id="stat"></p></div>
-<div class="row"><button id="mf" aria-pressed="true">Pelajari kartu</button><button id="mq" aria-pressed="false">Kerjakan kuis</button></div>
+<div class="row"><button id="mf" aria-pressed="true">Pelajari kartu</button><button id="mq" aria-pressed="false">Kerjakan kuis</button><button id="mw" aria-pressed="false">Latihan tulis</button></div>
 <section id="flash">
 <button id="card" aria-live="polite"></button>
 <div class="row" style="margin-top:12px"><button id="prev">Kembali</button><button id="say">Dengarkan</button><button id="next">Berikutnya</button></div>
@@ -72,53 +87,127 @@ button,#card,details{box-shadow:inset 0 1px 1px var(--edge),0 8px 24px rgb(110 8
 <p class="mut" id="msg" role="status" style="text-align:center"></p>
 </section>
 <section id="quiz" hidden></section>
+<section id="write" hidden><p class="mut" id="winfo" style="text-align:center"></p>
+<div class="pad"><span id="guide" aria-hidden="true"></span><canvas id="pad" width="600" height="600" aria-label="Area menulis"></canvas></div>
+<div class="row" style="margin-top:12px"><button id="wprev">Kembali</button><button id="wclear">Hapus</button><button id="wnext">Berikutnya</button></div></section>
 <details><summary>Lihat semua kartu hari ini</summary><ul id="list"></ul></details>
 </main>
 <script>
 const P=s=>s.split(';').map(x=>x.split('|'));
 const H=s=>s.split(' ').map(x=>{const[j,r]=x.split(':');return[j,r,'bunyi "'+r+'"']});
-const D=[
+let D=[
 ['Hiragana: vokal, K, S, G, Z','Tulis tiap huruf 5 kali sambil diucapkan.',H('あ:a い:i う:u え:e お:o か:ka き:ki く:ku け:ke こ:ko さ:sa し:shi す:su せ:se そ:so が:ga ぎ:gi ぐ:gu げ:ge ご:go ざ:za じ:ji ず:zu ぜ:ze ぞ:zo')],
 ['Hiragana: T, N, H, D, B, P','Ulangi dulu kartu hari 1 selama 5 menit.',H('た:ta ち:chi つ:tsu て:te と:to な:na に:ni ぬ:nu ね:ne の:no は:ha ひ:hi ふ:fu へ:he ほ:ho だ:da ぢ:ji づ:zu で:de ど:do ば:ba び:bi ぶ:bu べ:be ぼ:bo ぱ:pa ぴ:pi ぷ:pu ぺ:pe ぽ:po')],
-['Hiragana: M, Y, R, W, N dan gabungan','ゃ ゅ ょ kecil digabung jadi satu bunyi. っ kecil menggandakan konsonan berikutnya.',H('ま:ma み:mi む:mu め:me も:mo や:ya ゆ:yu よ:yo ら:ra り:ri る:ru れ:re ろ:ro わ:wa を:o ん:n きゃ:kya しゅ:shu ちょ:cho にゃ:nya ひゅ:hyu りょ:ryo ぎゃ:gya じゅ:ju').concat(P('きって|kitte|perangko;がっこう|gakkou|sekolah'))],
+['Hiragana: M, Y, R, W, N dan gabungan','ゃ ゅ ょ kecil digabung jadi satu bunyi. っ kecil menggandakan konsonan berikutnya.',H('ま:ma み:mi む:mu め:me も:mo や:ya ゆ:yu よ:yo ら:ra り:ri る:ru れ:re ろ:ro わ:wa を:o ん:n きゃ:kya きゅ:kyu きょ:kyo しゃ:sha しゅ:shu しょ:sho ちゃ:cha ちゅ:chu ちょ:cho にゃ:nya にゅ:nyu にょ:nyo ひゃ:hya ひゅ:hyu ひょ:hyo みゃ:mya みゅ:myu みょ:myo りゃ:rya りゅ:ryu りょ:ryo ぎゃ:gya ぎゅ:gyu ぎょ:gyo じゃ:ja じゅ:ju じょ:jo びゃ:bya びゅ:byu びょ:byo ぴゃ:pya ぴゅ:pyu ぴょ:pyo').concat(P('きって|kitte|perangko;がっこう|gakkou|sekolah'))],
 ['Salam dan sopan santun','Ucapkan keras-keras dan tirukan suaranya.',P('おはようございます|ohayou gozaimasu|selamat pagi;こんにちは|konnichiwa|selamat siang;こんばんは|konbanwa|selamat malam;おやすみなさい|oyasuminasai|selamat tidur;さようなら|sayounara|selamat tinggal;ありがとうございます|arigatou gozaimasu|terima kasih;どういたしまして|dou itashimashite|sama-sama;すみません|sumimasen|permisi / maaf;ごめんなさい|gomen nasai|maafkan saya;はい|hai|ya;いいえ|iie|tidak;おげんきですか|ogenki desu ka|apa kabar?')],
 ['Perkenalan diri','Pola: Watashi wa ___ desu (Saya ___). Partikel は dibaca "wa".',P('はじめまして|hajimemashite|salam kenal;わたし|watashi|saya;あなた|anata|kamu;わたしはエキです|watashi wa Eki desu|saya Eki;おなまえはなんですか|onamae wa nan desu ka|siapa nama Anda?;インドネシアからきました|Indoneshia kara kimashita|saya dari Indonesia;がくせい|gakusei|mahasiswa / pelajar;せんせい|sensei|guru / dosen;だいがく|daigaku|universitas;ともだち|tomodachi|teman;よろしくおねがいします|yoroshiku onegaishimasu|mohon bantuannya')],
 ['Angka dan waktu','11 = juu-ichi, 20 = ni-juu. Gabungkan angka 1 sampai 10.',P('いち|ichi|satu;に|ni|dua;さん|san|tiga;よん|yon|empat;ご|go|lima;ろく|roku|enam;なな|nana|tujuh;はち|hachi|delapan;きゅう|kyuu|sembilan;じゅう|juu|sepuluh;ひゃく|hyaku|seratus;いま|ima|sekarang;きょう|kyou|hari ini;あした|ashita|besok;きのう|kinou|kemarin')],
 ['Kalimat sehari-hari','Tanya: tambahkan か di akhir. Pelajari juga 5 partikel di kartu terakhir.',P('これはなんですか|kore wa nan desu ka|ini apa?;いくらですか|ikura desu ka|berapa harganya?;これをください|kore o kudasai|saya minta yang ini;トイレはどこですか|toire wa doko desu ka|toilet di mana?;わかりません|wakarimasen|saya tidak mengerti;もういちどおねがいします|mou ichido onegaishimasu|tolong ulangi sekali lagi;たすけてください|tasukete kudasai|tolong bantu saya;おいしいです|oishii desu|enak;みずをください|mizu o kudasai|minta air;にほんごをべんきょうしています|nihongo o benkyou shite imasu|saya sedang belajar bahasa Jepang;は|wa|partikel topik: わたしは (kalau saya);を|o|partikel objek: みずをのむ (minum air);に|ni|partikel tujuan / waktu: がっこうにいく (pergi ke sekolah);で|de|partikel tempat kegiatan: だいがくでべんきょうする (belajar di universitas);の|no|partikel milik: わたしのほん (buku saya)')]
 ];
+
+// Minggu 2-4. R = kartu cara baca (huruf), P = kartu arti
+const R=a=>a.map(c=>[c[0],c[1],c[2],1]);
+const K=s=>R(H(s));
+D.slice(0,3).forEach(x=>x[2]=R(x[2]));
+const review=(days,tip)=>['Ulangan minggu ini',tip,days.flatMap(x=>x[2].filter((_,n)=>n%4===1))];
+const week=(days,tip)=>[...days,review(days,tip)];
+const W2=week([
+['Katakana: vokal, K, S','Katakana dipakai untuk kata serapan dan nama asing.',K('ア:a イ:i ウ:u エ:e オ:o カ:ka キ:ki ク:ku ケ:ke コ:ko サ:sa シ:shi ス:su セ:se ソ:so')],
+['Katakana: T, N, H','Hati-hati: シ (shi) mirip ツ (tsu).',K('タ:ta チ:chi ツ:tsu テ:te ト:to ナ:na ニ:ni ヌ:nu ネ:ne ノ:no ハ:ha ヒ:hi フ:fu ヘ:he ホ:ho')],
+['Katakana: M, Y, R, W, N','Hati-hati: ソ (so) mirip ン (n).',K('マ:ma ミ:mi ム:mu メ:me モ:mo ヤ:ya ユ:yu ヨ:yo ラ:ra リ:ri ル:ru レ:re ロ:ro ワ:wa ヲ:o ン:n')],
+['Katakana bertanda','Tanda " dan lingkaran kecil bekerja sama seperti di hiragana.',K('ガ:ga ギ:gi グ:gu ゲ:ge ゴ:go ザ:za ジ:ji ズ:zu ゼ:ze ゾ:zo ダ:da ヂ:ji ヅ:zu デ:de ド:do バ:ba ビ:bi ブ:bu ベ:be ボ:bo パ:pa ピ:pi プ:pu ペ:pe ポ:po')],
+['Gabungan, ッ dan ー','ー memanjangkan bunyi vokal sebelumnya.',K('キャ:kya キュ:kyu キョ:kyo シャ:sha シュ:shu ショ:sho チャ:cha チュ:chu チョ:cho ニャ:nya ニュ:nyu ニョ:nyo ヒャ:hya ヒュ:hyu ヒョ:hyo ミャ:mya ミュ:myu ミョ:myo リャ:rya リュ:ryu リョ:ryo ギャ:gya ギュ:gyu ギョ:gyo ジャ:ja ジュ:ju ジョ:jo ビャ:bya ビュ:byu ビョ:byo ピャ:pya ピュ:pyu ピョ:pyo ファ:fa ティ:ti').concat(P('コーヒー|koohii|kopi;ベッド|beddo|tempat tidur;ケーキ|keeki|kue;チーム|chiimu|tim'))],
+['Kata serapan','Baca pelan-pelan, banyak yang mirip bahasa Inggris.',P('パン|pan|roti;テレビ|terebi|televisi;パソコン|pasokon|komputer;インターネット|intaanetto|internet;レストラン|resutoran|restoran;ホテル|hoteru|hotel;バス|basu|bus;タクシー|takushii|taksi;カメラ|kamera|kamera;ノート|nooto|buku catatan;ジュース|juusu|jus;インドネシア|Indoneshia|Indonesia')]
+],'Campuran katakana dan kata serapan.');
+const W3=week([
+['Kata tunjuk','ko = dekat saya, so = dekat lawan bicara, a = jauh dari keduanya.',P('これ|kore|ini;それ|sore|itu;あれ|are|itu (jauh);ここ|koko|di sini;そこ|soko|di situ;あそこ|asoko|di sana;この|kono|... ini (sebelum kata benda);その|sono|... itu (sebelum kata benda);あの|ano|... yang di sana')],
+['Kata tanya','Contoh: トイレはどこですか (toilet di mana?).',P('なに|nani|apa;だれ|dare|siapa;どこ|doko|di mana;いつ|itsu|kapan;どうして|doushite|mengapa;どう|dou|bagaimana;いくら|ikura|berapa harga;いくつ|ikutsu|berapa buah;どれ|dore|yang mana')],
+['Kata kerja bentuk ます','Bentuk ます adalah bentuk sopan untuk kebiasaan dan rencana.',P('たべます|tabemasu|makan;のみます|nomimasu|minum;いきます|ikimasu|pergi;きます|kimasu|datang;みます|mimasu|melihat;ききます|kikimasu|mendengar / bertanya;よみます|yomimasu|membaca;かきます|kakimasu|menulis;ねます|nemasu|tidur;おきます|okimasu|bangun;かいます|kaimasu|membeli;します|shimasu|melakukan')],
+['Negatif dan lampau','ます, ません (tidak), ました (sudah), ませんでした (tidak, lampau).',P('たべません|tabemasen|tidak makan;たべました|tabemashita|sudah makan;たべませんでした|tabemasen deshita|tadi tidak makan;いきません|ikimasen|tidak pergi;いきました|ikimashita|sudah pergi;のみました|nomimashita|sudah minum;みませんでした|mimasen deshita|tadi tidak melihat;がくせいじゃありません|gakusei ja arimasen|bukan mahasiswa;がくせいでした|gakusei deshita|dulu mahasiswa')],
+['Kata sifat','Kata sifat bisa langsung diikuti です.',P('おおきい|ookii|besar;ちいさい|chiisai|kecil;あたらしい|atarashii|baru;ふるい|furui|lama / usang;あつい|atsui|panas;さむい|samui|dingin (cuaca);たかい|takai|mahal / tinggi;やすい|yasui|murah;いい|ii|baik;むずかしい|muzukashii|sulit;げんき|genki|sehat / bersemangat;きれい|kirei|cantik / bersih;しずか|shizuka|tenang')],
+['Keluarga dan tempat','Istilah ini untuk keluarga sendiri.',P('ちち|chichi|ayah (saya);はは|haha|ibu (saya);あに|ani|kakak laki-laki;あね|ane|kakak perempuan;おとうと|otouto|adik laki-laki;いもうと|imouto|adik perempuan;いえ|ie|rumah;がっこう|gakkou|sekolah;えき|eki|stasiun;みせ|mise|toko;びょういん|byouin|rumah sakit;としょかん|toshokan|perpustakaan')]
+],'Coba buat satu kalimat dari tiap kartu.');
+const W4=week([
+['Kanji angka','Bacaan yang ditulis adalah bacaan saat menghitung.',P('一|ichi|satu;二|ni|dua;三|san|tiga;四|yon|empat;五|go|lima;六|roku|enam;七|nana|tujuh;八|hachi|delapan;九|kyuu|sembilan;十|juu|sepuluh;百|hyaku|seratus;千|sen|seribu;万|man|sepuluh ribu;円|en|yen')],
+['Kanji hari','Dipakai pada nama hari, misalnya 月曜日 (Senin).',P('日|nichi / hi|matahari / hari;月|getsu / tsuki|bulan;火|ka / hi|api;水|sui / mizu|air;木|moku / ki|pohon;金|kin / kane|emas / uang;土|do / tsuchi|tanah')],
+['Kanji orang','Banyak kanji berasal dari gambar bendanya.',P('人|hito|orang;男|otoko|laki-laki;女|onna|perempuan;子|ko|anak;父|chichi|ayah;母|haha|ibu;友|tomo|teman')],
+['Kanji alam','Tulis tiap kanji sesuai urutan goresan.',P('山|yama|gunung;川|kawa|sungai;田|ta|sawah;空|sora|langit;雨|ame|hujan;花|hana|bunga;天|ten|surga / langit')],
+['Kanji ukuran dan arah','Pelajari berpasangan: besar-kecil, atas-bawah.',P('大|dai / oo|besar;小|shou / chii|kecil;上|ue|atas;下|shita|bawah;中|naka|dalam / tengah;左|hidari|kiri;右|migi|kanan')],
+['Kanji sekolah dan kegiatan','Gabungan 学生 dibaca gakusei.',P('学|gaku|belajar;校|kou|sekolah;先|sen|lebih dulu;生|sei|hidup / lahir;本|hon|buku;行|i(ku)|pergi;見|mi(ru)|melihat;食|ta(beru)|makan;飲|no(mu)|minum')]
+],'Campuran kanji dari enam hari.');
+
+const W5=week([
+['Angka besar','Perhatikan perubahan bunyi: 300, 600, 800, 3000, 8000.',P('じゅういち|juuichi|11;じゅうご|juugo|15;にじゅう|nijuu|20;ごじゅう|gojuu|50;ひゃく|hyaku|100;さんびゃく|sanbyaku|300;ろっぴゃく|roppyaku|600;はっぴゃく|happyaku|800;せん|sen|1.000;さんぜん|sanzen|3.000;はっせん|hassen|8.000;いちまん|ichiman|10.000')],
+['Jam','Pukul 4, 7, dan 9 punya bacaan khusus.',P('いちじ|ichiji|pukul 1;にじ|niji|pukul 2;さんじ|sanji|pukul 3;よじ|yoji|pukul 4;ごじ|goji|pukul 5;ろくじ|rokuji|pukul 6;しちじ|shichiji|pukul 7;はちじ|hachiji|pukul 8;くじ|kuji|pukul 9;じゅうじ|juuji|pukul 10;じゅういちじ|juuichiji|pukul 11;じゅうにじ|juuniji|pukul 12;なんじですか|nanji desu ka|jam berapa?')],
+['Menit','はん berarti setengah: さんじはん = pukul 3.30.',P('いっぷん|ippun|1 menit;にふん|nifun|2 menit;さんぷん|sanpun|3 menit;よんぷん|yonpun|4 menit;ごふん|gofun|5 menit;ろっぷん|roppun|6 menit;ななふん|nanafun|7 menit;はっぷん|happun|8 menit;きゅうふん|kyuufun|9 menit;じゅっぷん|juppun|10 menit;はん|han|setengah jam')],
+['Nama hari','ようび berarti hari dalam seminggu.',P('げつようび|getsuyoubi|Senin;かようび|kayoubi|Selasa;すいようび|suiyoubi|Rabu;もくようび|mokuyoubi|Kamis;きんようび|kinyoubi|Jumat;どようび|doyoubi|Sabtu;にちようび|nichiyoubi|Minggu;まいにち|mainichi|setiap hari;あさ|asa|pagi;ひる|hiru|siang;よる|yoru|malam')],
+['Bulan dan tanggal','Tanggal 1 sampai 10 punya bacaan khusus.',P('いちがつ|ichigatsu|Januari;にがつ|nigatsu|Februari;さんがつ|sangatsu|Maret;しがつ|shigatsu|April;ごがつ|gogatsu|Mei;ろくがつ|rokugatsu|Juni;しちがつ|shichigatsu|Juli;はちがつ|hachigatsu|Agustus;くがつ|kugatsu|September;じゅうがつ|juugatsu|Oktober;じゅういちがつ|juuichigatsu|November;じゅうにがつ|juunigatsu|Desember;ついたち|tsuitachi|tanggal 1;ふつか|futsuka|tanggal 2;みっか|mikka|tanggal 3;よっか|yokka|tanggal 4;いつか|itsuka|tanggal 5;むいか|muika|tanggal 6;なのか|nanoka|tanggal 7;ようか|youka|tanggal 8;ここのか|kokonoka|tanggal 9;とおか|tooka|tanggal 10;じゅうよっか|juuyokka|tanggal 14;はつか|hatsuka|tanggal 20')],
+['Kata bantu bilangan','Cara menghitung berbeda sesuai bentuk bendanya.',P('ひとつ|hitotsu|satu buah;ふたつ|futatsu|dua buah;みっつ|mittsu|tiga buah;よっつ|yottsu|empat buah;いつつ|itsutsu|lima buah;ひとり|hitori|satu orang;ふたり|futari|dua orang;さんにん|sannin|tiga orang;いちまい|ichimai|satu lembar;いっぽん|ippon|satu batang;いっぴき|ippiki|satu ekor (hewan kecil)')]
+],'Campuran angka, jam, hari, dan hitungan.');
+const W6=week([
+['Partikel lanjutan','Baca contohnya, lalu buat kalimat sendiri.',P('が|ga|penanda subjek: あめがふる (hujan turun);も|mo|juga: わたしも (saya juga);から|kara|dari / sejak: くじから (sejak pukul 9);まで|made|sampai: ごじまで (sampai pukul 5);と|to|dan / bersama: ともだちと (bersama teman);へ|e|menuju: にほんへ (ke Jepang)')],
+['あります dan います','あります untuk benda, います untuk manusia dan hewan.',P('あります|arimasu|ada (benda);います|imasu|ada (makhluk hidup);ありません|arimasen|tidak ada (benda);いません|imasen|tidak ada (makhluk hidup);ほんがあります|hon ga arimasu|ada buku;ねこがいます|neko ga imasu|ada kucing;つくえのうえ|tsukue no ue|di atas meja;いすのした|isu no shita|di bawah kursi;へやのなか|heya no naka|di dalam kamar')],
+['Bentuk て','Bentuk て dipakai untuk menyambung kalimat dan meminta.',P('たべて|tabete|dari たべます (makan);みて|mite|dari みます (melihat);ねて|nete|dari ねます (tidur);いって|itte|dari いきます (pergi);きて|kite|dari きます (datang);して|shite|dari します (melakukan);のんで|nonde|dari のみます (minum);よんで|yonde|dari よみます (membaca);かいて|kaite|dari かきます (menulis);きいて|kiite|dari ききます (mendengar);かって|katte|dari かいます (membeli);まって|matte|dari まちます (menunggu);はなして|hanashite|dari はなします (berbicara)')],
+['Memakai bentuk て','ください = tolong, います = sedang, もいいですか = bolehkah.',P('まってください|matte kudasai|tolong tunggu;みてください|mite kudasai|tolong lihat;かいてください|kaite kudasai|tolong tulis;たべています|tabete imasu|sedang makan;よんでいます|yonde imasu|sedang membaca;ねています|nete imasu|sedang tidur;みてもいいですか|mite mo ii desu ka|bolehkah saya melihat?;たべてもいいですか|tabete mo ii desu ka|bolehkah saya makan?')],
+['Perubahan kata sifat い','い diganti くない, かった, atau くなかった. いい berubah menjadi よ.',P('おおきくないです|ookikunai desu|tidak besar;おおきかったです|ookikatta desu|dulu besar;おおきくなかったです|ookikunakatta desu|dulu tidak besar;あつくないです|atsukunai desu|tidak panas;さむかったです|samukatta desu|tadi dingin;たかくなかったです|takakunakatta desu|dulu tidak mahal;よくないです|yokunai desu|tidak baik;よかったです|yokatta desu|syukurlah / tadi baik')],
+['Perubahan kata sifat な','Di depan kata benda, tambahkan な.',P('げんきです|genki desu|sehat;げんきじゃありません|genki ja arimasen|tidak sehat;げんきでした|genki deshita|dulu sehat;げんきじゃありませんでした|genki ja arimasen deshita|dulu tidak sehat;しずかなへや|shizuka na heya|kamar yang tenang;きれいなはな|kirei na hana|bunga yang cantik;すきです|suki desu|suka')]
+],'Buat satu kalimat dari tiap pola.');
+
+const W7=week([
+['Kanji waktu','今 + 年 dibaca ことし (tahun ini).',P('年|toshi|tahun|とし;時|ji / toki|jam / waktu|じ;分|fun / wa(karu)|menit / mengerti|ふん;半|han|setengah|はん;今|ima|sekarang|いま;何|nani|apa|なに;午|go|tengah hari (午前 = pagi)|ご;間|aida|antara|あいだ')],
+['Kanji arah','東西南北 = timur, barat, selatan, utara.',P('前|mae|depan / sebelum|まえ;後|ato / ushiro|sesudah / belakang|あと;東|higashi|timur|ひがし;西|nishi|barat|にし;南|minami|selatan|みなみ;北|kita|utara|きた;外|soto|luar|そと;毎|mai|setiap|まい')],
+['Kanji kata kerja','Huruf dalam kurung ditulis dengan hiragana.',P('来|ku(ru)|datang|くる;出|de(ru)|keluar|でる;入|hai(ru)|masuk|はいる;休|yasu(mu)|istirahat|やすむ;言|i(u)|berkata|いう;話|hana(su)|berbicara|はなす;聞|ki(ku)|mendengar|きく;読|yo(mu)|membaca|よむ;書|ka(ku)|menulis|かく;買|ka(u)|membeli|かう')],
+['Kanji sifat','Pelajari berpasangan, misalnya 多 dan 少.',P('高|taka(i)|tinggi / mahal|たかい;安|yasu(i)|murah|やすい;新|atara(shii)|baru|あたらしい;古|furu(i)|lama / usang|ふるい;長|naga(i)|panjang|ながい;白|shiro|putih|しろ;多|oo(i)|banyak|おおい;少|suku(nai)|sedikit|すくない')],
+['Kanji tempat','電 + 車 = 電車 (kereta listrik).',P('国|kuni|negara|くに;駅|eki|stasiun|えき;店|mise|toko|みせ;道|michi|jalan|みち;車|kuruma|mobil|くるま;電|den|listrik|でん;社|sha|perusahaan|しゃ;会|a(u)|bertemu|あう')],
+['Kanji tubuh dan lainnya','Perhatikan bentuknya yang mirip gambar.',P('口|kuchi|mulut|くち;目|me|mata|め;耳|mimi|telinga|みみ;手|te|tangan|て;足|ashi|kaki|あし;力|chikara|tenaga|ちから;気|ki|semangat / hawa|き;名|na|nama|な;語|go|bahasa|ご;立|ta(tsu)|berdiri|たつ')]
+],'Campuran kanji minggu ini.');
+const W8=week([
+['Makanan dan minuman','Latih dengan pola ___をください.',P('ごはん|gohan|nasi / makanan;にく|niku|daging;さかな|sakana|ikan;やさい|yasai|sayur;くだもの|kudamono|buah;たまご|tamago|telur;おちゃ|ocha|teh;ぎゅうにゅう|gyuunyuu|susu')],
+['Benda di rumah','Latih dengan pola ___があります.',P('まど|mado|jendela;ドア|doa|pintu;つくえ|tsukue|meja;いす|isu|kursi;でんわ|denwa|telepon;かぎ|kagi|kunci;かばん|kaban|tas;とけい|tokei|jam (benda)')],
+['Kuliah dan belajar','Ceritakan kegiatan belajarmu.',P('えんぴつ|enpitsu|pensil;かみ|kami|kertas;じしょ|jisho|kamus;しゅくだい|shukudai|tugas rumah;しけん|shiken|ujian;じゅぎょう|jugyou|pelajaran;きょうしつ|kyoushitsu|ruang kelas;しつもん|shitsumon|pertanyaan;こたえ|kotae|jawaban')],
+['Kendaraan dan tempat','Latih dengan pola ___にいきます.',P('でんしゃ|densha|kereta;じてんしゃ|jitensha|sepeda;ひこうき|hikouki|pesawat;ふね|fune|kapal;くうこう|kuukou|bandara;ぎんこう|ginkou|bank;ゆうびんきょく|yuubinkyoku|kantor pos;こうえん|kouen|taman')],
+['Warna dan cuaca','Latih dengan pola きょうは___です.',P('あか|aka|merah;あお|ao|biru;くろ|kuro|hitam;きいろ|kiiro|kuning;みどり|midori|hijau;はれ|hare|cerah;くもり|kumori|berawan;かぜ|kaze|angin')],
+['Kegiatan','Ini bentuk kamus, dipakai dalam percakapan santai.',P('おきる|okiru|bangun;ねる|neru|tidur;はたらく|hataraku|bekerja;あそぶ|asobu|bermain;およぐ|oyogu|berenang;あるく|aruku|berjalan;はしる|hashiru|berlari;あらう|arau|mencuci')]
+],'Buat kalimat dari kosakata minggu ini.');
+const SAY={は:'わ',へ:'え'};
+'一いち 二に 三さん 四よん 五ご 六ろく 七なな 八はち 九きゅう 十じゅう 百ひゃく 千せん 万まん 円えん 日ひ 月つき 火ひ 水みず 木き 金かね 土つち 人ひと 男おとこ 女おんな 子こ 父ちち 母はは 友とも 山やま 川かわ 田た 空そら 雨あめ 花はな 天てん 大おおきい 小ちいさい 上うえ 下した 中なか 左ひだり 右みぎ 学がく 校こう 先せん 生せい 本ほん 行いく 見みる 食たべる 飲のむ'.split(' ').forEach(x=>SAY[x[0]]=x.slice(1));
+W7.forEach(h=>h[2].forEach(c=>{if(c.length>3)SAY[c[0]]=c.pop()}));
+const WEEKS=[['Hiragana',D],['Katakana',W2],['Tata bahasa',W3],['Kanji',W4],['Angka dan waktu',W5],['Tata bahasa lanjutan',W6],['Kanji lanjutan',W7],['Kosakata',W8]];
 const $=id=>document.getElementById(id);
 let known=new Set();try{known=new Set(JSON.parse(localStorage.getItem('nh7')||'[]'))}catch(e){}
-let d=0,i=0,back=false,order=[],mode='f',q;
-const key=c=>d+':'+c[0];
+let w=0,d=0,i=0,back=false,order=[],mode='f',q;
+const pre=k=>(w?w+'.':'')+k+':';
+const key=c=>pre(d)+c[0];
 const shuffle=a=>{for(let n=a.length-1;n>0;n--){const m=Math.random()*(n+1)|0;[a[n],a[m]]=[a[m],a[n]]}return a};
 const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
 function stats(){
  const c=D[d][2],n=c.filter(x=>known.has(key(x))).length;
  $('bar').value=n/c.length;
- const total=D.reduce((s,x)=>s+x[2].length,0);
- $('stat').textContent=`Hari ${d+1}: ${n} dari ${c.length} hafal. Total ${known.size} dari ${total}.`;
- [...$('days').children].forEach((b,k)=>{b.setAttribute('aria-pressed',k===d);b.className=D[k][2].every(x=>known.has(k+':'+x[0]))?'done':''});
+ const all=D.flatMap((x,k)=>x[2].map(c=>pre(k)+c[0])),total=all.length,done=all.filter(x=>known.has(x)).length;
+ $('stat').textContent=`Hari ${d+1}: ${n} dari ${c.length} hafal. Minggu ${w+1}: ${done} dari ${total}.`;
+ [...$('days').children].forEach((b,k)=>{b.setAttribute('aria-pressed',k===d);b.className=D[k][2].every(x=>known.has(pre(k)+x[0]))?'done':''});
 }
 function show(){
  const c=order[i],h=$('card');h.replaceChildren();
- if(!back)h.append(el('span',c[0],'jp'+(c[0].length>3?' long':'')),el('span',`Kartu ${i+1} dari ${order.length}`,'mut'),el('span',d<3?'Ketuk untuk lihat cara baca':'Ketuk untuk lihat arti','hint'));
+ if(!back)h.append(el('span',c[0],'jp'+(c[0].length>3?' long':'')),el('span',`Kartu ${i+1} dari ${order.length}`,'mut'),el('span',c[3]?'Ketuk untuk lihat cara baca':'Ketuk untuk lihat arti','hint'));
  else h.append(el('span','Cara baca','mut'),el('span',c[1],'ro'),el('span','Arti / keterangan','mut'),el('span',c[2]),el('span','Ketuk untuk kembali','hint'));
  $('know').setAttribute('aria-pressed',known.has(key(c)));
  $('know').textContent=known.has(key(c))?'Sudah hafal':'Tandai hafal';
 }
 function day(n){
  d=n;i=0;back=false;order=[...D[d][2]];
- $('title').textContent=`Hari ${d+1}: ${D[d][0]}`;$('tip').textContent=D[d][1];
- $('list').replaceChildren(...order.map(c=>{const li=el('li','');li.append(el('b',c[0]),el('span',c[1]),el('span',d<3?'':c[2]));return li}));
- $('msg').textContent='';show();stats();if(mode==='q')start();
+ $('title').textContent=`Minggu ${w+1}, Hari ${d+1}: ${D[d][0]}`;$('tip').textContent=D[d][1];
+ $('list').replaceChildren(...order.map(c=>{const li=el('li','');li.append(el('b',c[0]),el('span',c[1]),el('span',c[2].startsWith('bunyi')?'':c[2]));return li}));
+ $('msg').textContent='';show();stats();if(mode==='q')start();if(mode==='w'){wi=0;writeShow()}
 }
 function step(s){i=(i+s+order.length)%order.length;back=false;$('msg').textContent='';show()}
 function bank(days){return days.flatMap(k=>D[k][2].flatMap(c=>[{c,k,rev:false},{c,k,rev:true}]))}
 function start(){
  const box=$('quiz'),today=bank([d]);
- box.replaceChildren(el('p',`Kuis Hari ${d+1}`,'mut'));
+ box.replaceChildren(el('p',`Kuis Minggu ${w+1}, Hari ${d+1}`,'mut'));
  [['Cepat, 10 soal',[d],10],[`Lengkap hari ini, ${today.length} soal`,[d],today.length]].forEach(([t,days,n])=>{
   const b=el('button',t);b.onclick=()=>run(shuffle(bank(days)).slice(0,n));box.append(b)});
+ if(window.speechSynthesis){const b=el('button','Menyimak, 10 soal');b.onclick=()=>run(shuffle(D[d][2].map(c=>({c,k:d,rev:false,listen:true}))).slice(0,10));box.append(b)}
 }
 function run(list){q={list,n:0,score:0,miss:[]};ask()}
 function ask(){
@@ -128,30 +217,50 @@ function ask(){
   box.append(el('h2',`Skor ${q.score} dari ${q.list.length}`),el('p',q.score>=q.list.length*.8?'Bagus, pertahankan.':'Ulangi kartunya dulu, lalu coba lagi.'));
   if(q.miss.length){const b=el('button',`Ulangi ${q.miss.length} soal yang salah`);b.onclick=()=>run(shuffle([...q.miss]));box.append(b)}
   box.append(back);return}
- const item=q.list[q.n],{c,k,rev}=item,v=k<3?1:2,from=rev?v:0,to=rev?0:v,right=c[to];
- const pool=D[k][2].filter(x=>x[from]!==c[from]&&x[to]!==right).map(x=>x[to]);
+ const item=q.list[q.n],{c,k,rev,listen}=item,v=c[3]?1:2,from=rev?v:0,to=rev||listen?0:v,right=c[to];
+ const pool=D[k][2].filter(x=>x[3]===c[3]&&(listen?x[1]!==c[1]:x[from]!==c[from])&&x[to]!==right).map(x=>x[to]);
  const opts=shuffle([right,...shuffle([...new Set(pool)]).slice(0,3)]);
- const label=rev?'pilih tulisan Jepangnya':k<3?'bagaimana dibaca?':'apa artinya?';
+ const label=listen?'dengarkan, lalu pilih tulisannya':rev?'pilih tulisan Jepangnya':c[3]?'bagaimana dibaca?':'apa artinya?';
  box.append(el('p',`Soal ${q.n+1} dari ${q.list.length}: ${label}`,'mut'),el('p',c[from],rev?'ro':'jp'+(c[0].length>3?' long':'')));
+ if(listen){const m=el('p','','mut'),play=el('button','Putar suara');play.onclick=()=>speak(c,m);box.lastChild.replaceWith(play);box.append(m);speak(c,m)}
  const btns=opts.map(o=>{const b=el('button',o);b.onclick=()=>{
   if(o===right)q.score++;else{b.className='wrong';q.miss.push(item)}
   btns.forEach(x=>{x.disabled=true;if(x.textContent===right)x.className='right'});
   const nx=el('button','Lanjut');nx.onclick=()=>{q.n++;ask()};box.append(el('p',o===right?'Benar!':`Jawabannya: ${right}`),nx)};return b});
  box.append(...btns,back);
 }
-function setMode(m){mode=m;$('flash').hidden=m!=='f';$('quiz').hidden=m!=='q';$('mf').setAttribute('aria-pressed',m==='f');$('mq').setAttribute('aria-pressed',m==='q');if(m==='q')start()}
+function setMode(m){mode=m;$('flash').hidden=m!=='f';$('quiz').hidden=m!=='q';$('write').hidden=m!=='w';$('mw').setAttribute('aria-pressed',m==='w');if(m==='w'){wi=0;writeShow()}$('mf').setAttribute('aria-pressed',m==='f');$('mq').setAttribute('aria-pressed',m==='q');if(m==='q')start()}
 D.forEach((_,k)=>{const b=el('button','');b.append(el('small','Hari'),el('b',k+1));b.setAttribute('aria-label','Hari '+(k+1));b.onclick=()=>day(k);$('days').append(b)});
 $('card').onclick=()=>{back=!back;show()};
 $('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
 $('shuf').onclick=()=>{shuffle(order);i=0;back=false;show()};
 $('know').onclick=()=>{const k=key(order[i]);known.has(k)?known.delete(k):known.add(k);try{localStorage.setItem('nh7',JSON.stringify([...known]))}catch(e){}show();stats()};
-$('say').onclick=()=>{
- if(!window.speechSynthesis){$('msg').textContent='Browser ini tidak mendukung suara.';return}
- const u=new SpeechSynthesisUtterance(order[i][0]);u.lang='ja-JP';u.rate=.8;
- u.onerror=()=>$('msg').textContent='Suara Jepang belum tersedia di perangkat ini.';
- speechSynthesis.cancel();speechSynthesis.speak(u)};
+function speak(c,msg){
+ if(!window.speechSynthesis){msg.textContent='Browser ini tidak mendukung suara.';return}
+ const u=new SpeechSynthesisUtterance(c[3]?c[0]:SAY[c[0]]||c[0]);u.lang='ja-JP';u.rate=.8;
+ u.onerror=e=>{if(e.error!=='interrupted'&&e.error!=='canceled')msg.textContent='Suara Jepang belum tersedia di perangkat ini.'};
+ speechSynthesis.cancel();speechSynthesis.speak(u)}
+$('say').onclick=()=>speak(order[i],$('msg'));
 $('mf').onclick=()=>setMode('f');$('mq').onclick=()=>setMode('q');
-day(0);
+// latihan tulis
+let wi=0;const cv=$('pad'),cx=cv.getContext('2d');let pen=false;
+function writeShow(){const c=D[d][2][wi];$('guide').textContent=c[0];$('guide').style.fontSize=Math.min(180,260/[...c[0]].length)+'px';
+ $('winfo').textContent=`${wi+1} / ${D[d][2].length}: ${c[1]}`;cx.clearRect(0,0,cv.width,cv.height)}
+const at=e=>{const r=cv.getBoundingClientRect();return[(e.clientX-r.left)*cv.width/r.width,(e.clientY-r.top)*cv.height/r.height]};
+cv.onpointerdown=e=>{pen=true;cv.setPointerCapture(e.pointerId);cx.lineWidth=14;cx.lineCap=cx.lineJoin='round';cx.strokeStyle='#2b2620';const p=at(e);cx.beginPath();cx.moveTo(...p);cx.lineTo(...p);cx.stroke()};
+cv.onpointermove=e=>{if(pen){cx.lineTo(...at(e));cx.stroke()}};
+cv.onpointerup=cv.onpointercancel=()=>pen=false;
+$('wclear').onclick=()=>cx.clearRect(0,0,cv.width,cv.height);
+const wstep=s=>{const n=D[d][2].length;wi=(wi+s+n)%n;writeShow()};
+$('wprev').onclick=()=>wstep(-1);$('wnext').onclick=()=>wstep(1);
+$('mw').onclick=()=>setMode('w');
+function pick(n){w=n;D=WEEKS[n][1];$('weekbtn').textContent=`Minggu ${n+1}: ${WEEKS[n][0]}`;[...$('weeks').children].forEach((b,k)=>b.setAttribute('aria-pressed',k===n));day(0)}
+const openMenu=v=>{$('weeks').hidden=!v;$('weekbtn').setAttribute('aria-expanded',v)};
+WEEKS.forEach(([name],k)=>{const b=el('button',`Minggu ${k+1}: ${name}`);b.onclick=()=>{pick(k);openMenu(false);$('weekbtn').focus()};$('weeks').append(b)});
+$('weekbtn').onclick=()=>openMenu($('weeks').hidden);
+document.addEventListener('click',e=>{if(!$('dd').contains(e.target))openMenu(false)});
+$('dd').onkeydown=e=>{if(e.key==='Escape'){openMenu(false);$('weekbtn').focus()}};
+pick(0);
 </script>
 </body>
 </html>
