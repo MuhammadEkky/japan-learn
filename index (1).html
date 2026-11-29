@@ -1,0 +1,157 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nihongo 7 Hari</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Klee+One:wght@600&family=Zen+Kaku+Gothic+New:wght@400;500;700&display=swap">
+<style>
+*{box-sizing:border-box}body{margin:0}[hidden]{display:none!important}:root{color-scheme:light}
+:root{--bg:#fafaf9;--card:#fff;--fg:#18181b;--mut:#6b6b73;--ai:#18181b;--on:#fff;--shu:#b8382c;--line:#e6e5e2;--ok:#2f6f4e;
+--f:'Zen Kaku Gothic New',system-ui,sans-serif;--k:'Klee One','Hiragino Mincho ProN',serif}
+body{background:var(--bg);color:var(--fg);font:15px/1.6 var(--f)}
+main{max-width:520px;margin:auto;padding-block:40px 56px;padding-left:max(20px,env(safe-area-inset-left,0px));padding-right:max(20px,env(safe-area-inset-right,0px));display:grid;gap:24px;grid-template-columns:minmax(0,1fr)}
+header,section>h2,#title+p,#stat{text-align:center}
+h1{margin:0;font-size:1.5rem;font-weight:500;letter-spacing:.02em}h1 span{display:block;font-size:.85rem;letter-spacing:.4em}
+h2{margin:0;font-size:1.05rem;font-weight:700}p{margin:0}.mut{color:var(--mut)}
+.how{display:flex;justify-content:center;flex-wrap:wrap;gap:4px 28px;margin:0;padding:0 0 0 14px;color:var(--mut);font-size:.82rem}
+button{font:500 .9rem var(--f);min-height:44px;padding:8px 14px;color:var(--fg);background:transparent;border:1px solid var(--line);border-radius:10px;cursor:pointer;transition:border-color .15s,background .15s}
+button:hover:not(:disabled){border-color:var(--mut)}
+button:focus-visible{outline:2px solid var(--shu);outline-offset:2px}
+button[aria-pressed="true"]{background:var(--ai);border-color:var(--ai);color:var(--on)}
+.days{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.days button{position:relative;padding:6px 0;border-color:transparent}
+.days button small{display:block;font-size:.65rem;line-height:1.3;opacity:.65}.days button b{font:500 1.05rem var(--f)}
+.days .done::after{content:"";position:absolute;top:5px;right:5px;width:6px;height:6px;border-radius:50%;background:var(--shu)}
+.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+progress{appearance:none;display:block;width:100%;height:3px;border:0;background:var(--line)}
+progress::-webkit-progress-bar{background:var(--line)}progress::-webkit-progress-value{background:var(--shu)}progress::-moz-progress-bar{background:var(--shu)}
+#stat{font-size:.82rem;margin-top:8px}
+#mf,#mq,#prev,#next,#say{flex:1}#prev,#next,#say{padding-inline:4px}
+#card{width:100%;min-height:310px;display:grid;place-content:center;justify-items:center;gap:6px;padding:28px;background:var(--card);border-radius:18px;overflow-wrap:anywhere}
+.jp{font:600 clamp(3.5rem,22vw,6.5rem)/1.3 var(--k)}.jp.long{font-size:clamp(1.5rem,6.5vw,2.3rem)}
+.ro{font-size:1.5rem;font-weight:500}.hint{margin-top:14px;font-size:.8rem;color:var(--mut)}
+#next{background:var(--ai);border-color:var(--ai);color:var(--on)}
+#know,#shuf{border-color:transparent;color:var(--mut)}
+#know[aria-pressed="true"]{background:transparent;color:var(--ok);border-color:var(--ok)}
+#quiz{display:grid;gap:10px;text-align:center}.right{border-color:var(--ok);color:var(--ok);font-weight:700}.wrong{border-color:var(--shu);color:var(--shu)}
+details{border-top:1px solid var(--line);padding-top:16px}summary{cursor:pointer;color:var(--mut)}
+ul{list-style:none;margin:8px 0 0;padding:0}ul li{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}ul b{font-family:var(--k)}
+/* liquid glass */
+:root{--glass:rgb(255 255 255/.42);--edge:rgb(255 255 255/.85);--b1:#a9c8ff;--b2:#ffc2d4;--b3:#bfeee0;--base:#eef1fa}
+body{background:var(--base);min-height:100vh}
+body::after{content:"";position:fixed;inset:0;z-index:-1;background:radial-gradient(circle at 10% 15%,var(--b1),transparent 45%),radial-gradient(circle at 95% 40%,var(--b2),transparent 45%),radial-gradient(circle at 25% 90%,var(--b3),transparent 50%),var(--base)}
+:root{--mut:#4c4c5c}
+button,#card,details{background:var(--glass);border:1px solid var(--edge);-webkit-backdrop-filter:blur(18px) saturate(180%);backdrop-filter:blur(18px) saturate(180%);box-shadow:inset 0 1px 1px var(--edge),inset 0 -1px 1px rgb(255 255 255/.15),0 8px 24px rgb(30 40 90/.12)}
+button{border-radius:99px}button:active{transform:scale(.97)}
+.days button{border-radius:16px;border-color:var(--edge)}
+#card{border-radius:32px}
+details{border-radius:20px;padding:14px 18px}
+#know,#shuf{border-color:var(--edge);color:var(--fg)}
+button[aria-pressed="true"],#next{background:color-mix(in srgb,var(--ai) 85%,transparent);color:var(--on)}
+#know[aria-pressed="true"]{background:var(--glass);color:var(--fg);border-color:var(--ok);border-width:2px}
+progress{height:6px;border-radius:99px;overflow:hidden;background:var(--glass)}progress::-webkit-progress-bar{background:var(--glass)}
+@media (prefers-reduced-motion:reduce){button{transition:none}button:active{transform:none}}
+:root{color-scheme:light;--base:#f6efe2;--bg:#f6efe2;--card:#fbf6ec;--fg:#2b2620;--ai:#3a3229;--on:#fffaf0;--mut:#665c4f;--line:#e4d9c5;--glass:rgb(255 252 244/.5);--edge:rgb(255 255 255/.9);--b1:#f0dcb8;--b2:#f3d3c4;--b3:#e9e1c6}
+button,#card,details{box-shadow:inset 0 1px 1px var(--edge),0 8px 24px rgb(110 85 50/.14)}
+</style>
+</head>
+<body>
+<main>
+<header><h1>Nihongo 7 Hari <span lang="ja" style="font-family:var(--k);color:var(--shu)">日本語</span></h1>
+<p class="mut">Belajar dasar bahasa Jepang, sekitar 30–45 menit per hari.</p></header>
+<ol class="how"><li>Pilih hari</li><li>Pelajari kartu</li><li>Kerjakan kuis</li></ol>
+<nav class="days" id="days" aria-label="Pilih hari"></nav>
+<section><h2 id="title"></h2><p class="mut" id="tip"></p></section>
+<div><progress id="bar" value="0" max="1" aria-label="Kartu dihafal"></progress><p class="mut" id="stat"></p></div>
+<div class="row"><button id="mf" aria-pressed="true">Pelajari kartu</button><button id="mq" aria-pressed="false">Kerjakan kuis</button></div>
+<section id="flash">
+<button id="card" aria-live="polite"></button>
+<div class="row" style="margin-top:12px"><button id="prev">Kembali</button><button id="say">Dengarkan</button><button id="next">Berikutnya</button></div>
+<div class="row" style="margin-top:8px"><button id="know" aria-pressed="false">Tandai hafal</button><button id="shuf">Acak urutan</button></div>
+<p class="mut" id="msg" role="status" style="text-align:center"></p>
+</section>
+<section id="quiz" hidden></section>
+<details><summary>Lihat semua kartu hari ini</summary><ul id="list"></ul></details>
+</main>
+<script>
+const P=s=>s.split(';').map(x=>x.split('|'));
+const H=s=>s.split(' ').map(x=>{const[j,r]=x.split(':');return[j,r,'bunyi "'+r+'"']});
+const D=[
+['Hiragana: vokal, K, S, G, Z','Tulis tiap huruf 5 kali sambil diucapkan.',H('あ:a い:i う:u え:e お:o か:ka き:ki く:ku け:ke こ:ko さ:sa し:shi す:su せ:se そ:so が:ga ぎ:gi ぐ:gu げ:ge ご:go ざ:za じ:ji ず:zu ぜ:ze ぞ:zo')],
+['Hiragana: T, N, H, D, B, P','Ulangi dulu kartu hari 1 selama 5 menit.',H('た:ta ち:chi つ:tsu て:te と:to な:na に:ni ぬ:nu ね:ne の:no は:ha ひ:hi ふ:fu へ:he ほ:ho だ:da ぢ:ji づ:zu で:de ど:do ば:ba び:bi ぶ:bu べ:be ぼ:bo ぱ:pa ぴ:pi ぷ:pu ぺ:pe ぽ:po')],
+['Hiragana: M, Y, R, W, N dan gabungan','ゃ ゅ ょ kecil digabung jadi satu bunyi. っ kecil menggandakan konsonan berikutnya.',H('ま:ma み:mi む:mu め:me も:mo や:ya ゆ:yu よ:yo ら:ra り:ri る:ru れ:re ろ:ro わ:wa を:o ん:n きゃ:kya しゅ:shu ちょ:cho にゃ:nya ひゅ:hyu りょ:ryo ぎゃ:gya じゅ:ju').concat(P('きって|kitte|perangko;がっこう|gakkou|sekolah'))],
+['Salam dan sopan santun','Ucapkan keras-keras dan tirukan suaranya.',P('おはようございます|ohayou gozaimasu|selamat pagi;こんにちは|konnichiwa|selamat siang;こんばんは|konbanwa|selamat malam;おやすみなさい|oyasuminasai|selamat tidur;さようなら|sayounara|selamat tinggal;ありがとうございます|arigatou gozaimasu|terima kasih;どういたしまして|dou itashimashite|sama-sama;すみません|sumimasen|permisi / maaf;ごめんなさい|gomen nasai|maafkan saya;はい|hai|ya;いいえ|iie|tidak;おげんきですか|ogenki desu ka|apa kabar?')],
+['Perkenalan diri','Pola: Watashi wa ___ desu (Saya ___). Partikel は dibaca "wa".',P('はじめまして|hajimemashite|salam kenal;わたし|watashi|saya;あなた|anata|kamu;わたしはエキです|watashi wa Eki desu|saya Eki;おなまえはなんですか|onamae wa nan desu ka|siapa nama Anda?;インドネシアからきました|Indoneshia kara kimashita|saya dari Indonesia;がくせい|gakusei|mahasiswa / pelajar;せんせい|sensei|guru / dosen;だいがく|daigaku|universitas;ともだち|tomodachi|teman;よろしくおねがいします|yoroshiku onegaishimasu|mohon bantuannya')],
+['Angka dan waktu','11 = juu-ichi, 20 = ni-juu. Gabungkan angka 1 sampai 10.',P('いち|ichi|satu;に|ni|dua;さん|san|tiga;よん|yon|empat;ご|go|lima;ろく|roku|enam;なな|nana|tujuh;はち|hachi|delapan;きゅう|kyuu|sembilan;じゅう|juu|sepuluh;ひゃく|hyaku|seratus;いま|ima|sekarang;きょう|kyou|hari ini;あした|ashita|besok;きのう|kinou|kemarin')],
+['Kalimat sehari-hari','Tanya: tambahkan か di akhir. Pelajari juga 5 partikel di kartu terakhir.',P('これはなんですか|kore wa nan desu ka|ini apa?;いくらですか|ikura desu ka|berapa harganya?;これをください|kore o kudasai|saya minta yang ini;トイレはどこですか|toire wa doko desu ka|toilet di mana?;わかりません|wakarimasen|saya tidak mengerti;もういちどおねがいします|mou ichido onegaishimasu|tolong ulangi sekali lagi;たすけてください|tasukete kudasai|tolong bantu saya;おいしいです|oishii desu|enak;みずをください|mizu o kudasai|minta air;にほんごをべんきょうしています|nihongo o benkyou shite imasu|saya sedang belajar bahasa Jepang;は|wa|partikel topik: わたしは (kalau saya);を|o|partikel objek: みずをのむ (minum air);に|ni|partikel tujuan / waktu: がっこうにいく (pergi ke sekolah);で|de|partikel tempat kegiatan: だいがくでべんきょうする (belajar di universitas);の|no|partikel milik: わたしのほん (buku saya)')]
+];
+const $=id=>document.getElementById(id);
+let known=new Set();try{known=new Set(JSON.parse(localStorage.getItem('nh7')||'[]'))}catch(e){}
+let d=0,i=0,back=false,order=[],mode='f',q;
+const key=c=>d+':'+c[0];
+const shuffle=a=>{for(let n=a.length-1;n>0;n--){const m=Math.random()*(n+1)|0;[a[n],a[m]]=[a[m],a[n]]}return a};
+const el=(tag,text,cls)=>{const e=document.createElement(tag);e.textContent=text;if(cls)e.className=cls;return e};
+function stats(){
+ const c=D[d][2],n=c.filter(x=>known.has(key(x))).length;
+ $('bar').value=n/c.length;
+ const total=D.reduce((s,x)=>s+x[2].length,0);
+ $('stat').textContent=`Hari ${d+1}: ${n} dari ${c.length} hafal. Total ${known.size} dari ${total}.`;
+ [...$('days').children].forEach((b,k)=>{b.setAttribute('aria-pressed',k===d);b.className=D[k][2].every(x=>known.has(k+':'+x[0]))?'done':''});
+}
+function show(){
+ const c=order[i],h=$('card');h.replaceChildren();
+ if(!back)h.append(el('span',c[0],'jp'+(c[0].length>3?' long':'')),el('span',`Kartu ${i+1} dari ${order.length}`,'mut'),el('span',d<3?'Ketuk untuk lihat cara baca':'Ketuk untuk lihat arti','hint'));
+ else h.append(el('span','Cara baca','mut'),el('span',c[1],'ro'),el('span','Arti / keterangan','mut'),el('span',c[2]),el('span','Ketuk untuk kembali','hint'));
+ $('know').setAttribute('aria-pressed',known.has(key(c)));
+ $('know').textContent=known.has(key(c))?'Sudah hafal':'Tandai hafal';
+}
+function day(n){
+ d=n;i=0;back=false;order=[...D[d][2]];
+ $('title').textContent=`Hari ${d+1}: ${D[d][0]}`;$('tip').textContent=D[d][1];
+ $('list').replaceChildren(...order.map(c=>{const li=el('li','');li.append(el('b',c[0]),el('span',c[1]),el('span',d<3?'':c[2]));return li}));
+ $('msg').textContent='';show();stats();if(mode==='q')start();
+}
+function step(s){i=(i+s+order.length)%order.length;back=false;$('msg').textContent='';show()}
+function bank(days){return days.flatMap(k=>D[k][2].flatMap(c=>[{c,k,rev:false},{c,k,rev:true}]))}
+function start(){
+ const box=$('quiz'),today=bank([d]);
+ box.replaceChildren(el('p',`Kuis Hari ${d+1}`,'mut'));
+ [['Cepat, 10 soal',[d],10],[`Lengkap hari ini, ${today.length} soal`,[d],today.length]].forEach(([t,days,n])=>{
+  const b=el('button',t);b.onclick=()=>run(shuffle(bank(days)).slice(0,n));box.append(b)});
+}
+function run(list){q={list,n:0,score:0,miss:[]};ask()}
+function ask(){
+ const box=$('quiz');box.replaceChildren();
+ const back=el('button','Pilih kuis lain');back.onclick=start;
+ if(q.n>=q.list.length){
+  box.append(el('h2',`Skor ${q.score} dari ${q.list.length}`),el('p',q.score>=q.list.length*.8?'Bagus, pertahankan.':'Ulangi kartunya dulu, lalu coba lagi.'));
+  if(q.miss.length){const b=el('button',`Ulangi ${q.miss.length} soal yang salah`);b.onclick=()=>run(shuffle([...q.miss]));box.append(b)}
+  box.append(back);return}
+ const item=q.list[q.n],{c,k,rev}=item,v=k<3?1:2,from=rev?v:0,to=rev?0:v,right=c[to];
+ const pool=D[k][2].filter(x=>x[from]!==c[from]&&x[to]!==right).map(x=>x[to]);
+ const opts=shuffle([right,...shuffle([...new Set(pool)]).slice(0,3)]);
+ const label=rev?'pilih tulisan Jepangnya':k<3?'bagaimana dibaca?':'apa artinya?';
+ box.append(el('p',`Soal ${q.n+1} dari ${q.list.length}: ${label}`,'mut'),el('p',c[from],rev?'ro':'jp'+(c[0].length>3?' long':'')));
+ const btns=opts.map(o=>{const b=el('button',o);b.onclick=()=>{
+  if(o===right)q.score++;else{b.className='wrong';q.miss.push(item)}
+  btns.forEach(x=>{x.disabled=true;if(x.textContent===right)x.className='right'});
+  const nx=el('button','Lanjut');nx.onclick=()=>{q.n++;ask()};box.append(el('p',o===right?'Benar!':`Jawabannya: ${right}`),nx)};return b});
+ box.append(...btns,back);
+}
+function setMode(m){mode=m;$('flash').hidden=m!=='f';$('quiz').hidden=m!=='q';$('mf').setAttribute('aria-pressed',m==='f');$('mq').setAttribute('aria-pressed',m==='q');if(m==='q')start()}
+D.forEach((_,k)=>{const b=el('button','');b.append(el('small','Hari'),el('b',k+1));b.setAttribute('aria-label','Hari '+(k+1));b.onclick=()=>day(k);$('days').append(b)});
+$('card').onclick=()=>{back=!back;show()};
+$('prev').onclick=()=>step(-1);$('next').onclick=()=>step(1);
+$('shuf').onclick=()=>{shuffle(order);i=0;back=false;show()};
+$('know').onclick=()=>{const k=key(order[i]);known.has(k)?known.delete(k):known.add(k);try{localStorage.setItem('nh7',JSON.stringify([...known]))}catch(e){}show();stats()};
+$('say').onclick=()=>{
+ if(!window.speechSynthesis){$('msg').textContent='Browser ini tidak mendukung suara.';return}
+ const u=new SpeechSynthesisUtterance(order[i][0]);u.lang='ja-JP';u.rate=.8;
+ u.onerror=()=>$('msg').textContent='Suara Jepang belum tersedia di perangkat ini.';
+ speechSynthesis.cancel();speechSynthesis.speak(u)};
+$('mf').onclick=()=>setMode('f');$('mq').onclick=()=>setMode('q');
+day(0);
+</script>
+</body>
+</html>
