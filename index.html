@@ -69,6 +69,13 @@ button:focus-visible{outline-color:#8a7558}
 .pad canvas{position:absolute;inset:0;width:100%;height:100%;touch-action:none;cursor:crosshair}
 #mw{flex:1}
 #card,#quiz{word-break:keep-all}
+
+.ex{display:flex;flex-wrap:wrap;justify-content:center;gap:8px 6px;margin:2px 0}
+.tok{display:inline-grid;justify-items:center;padding-bottom:3px;border-bottom:3px solid currentColor}
+.tok b{font:600 1.35rem/1.3 var(--k)}.tok i{font-style:normal;font-size:.7rem;color:var(--mut)}
+.r-S{color:#1d5fb8}.r-P{color:#c0392b}.r-O{color:#7b3fb0}.r-V{color:#1f7a4d}.r-A{color:#b0306f}.r-N{color:#3b3328}.r-T{color:#0e7490}
+.hl{color:var(--shu);font-weight:700}
+#legend{display:flex;flex-wrap:wrap;justify-content:center;gap:4px 12px;font-size:.78rem;font-weight:700}
 </style>
 </head>
 <body>
@@ -87,6 +94,7 @@ button:focus-visible{outline-color:#8a7558}
 <div class="row" style="margin-top:12px"><button id="prev">Kembali</button><button id="say">Dengarkan</button><button id="next">Berikutnya</button></div>
 <div class="row" style="margin-top:8px"><button id="know" aria-pressed="false">Tandai hafal</button><button id="shuf">Acak urutan</button></div>
 <p class="mut" id="msg" role="status" style="text-align:center"></p>
+<p id="legend" style="margin-top:8px" aria-label="Arti warna"></p>
 </section>
 <section id="quiz" hidden></section>
 <section id="write" hidden><p class="mut" id="winfo" style="text-align:center"></p>
@@ -351,10 +359,442 @@ function stats(){
  $('stat').textContent=`Hari ${d+1}: ${n} dari ${c.length} hafal. Minggu ${w+1}: ${done} dari ${total}.`;
  [...$('days').children].forEach((b,k)=>{b.setAttribute('aria-pressed',k===d);b.className=D[k][2].every(x=>known.has(pre(k)+x[0]))?'done':''});
 }
+const RN={S:'Subjek',P:'Partikel',O:'Objek',V:'Kata kerja',A:'Kata sifat',N:'Kata benda',T:'Waktu / tempat'};
+Object.entries(RN).forEach(([k,v])=>$('legend').append(el('span','● '+v,'r-'+k)));
+const E=s=>s.split(' ').map(t=>{const r=t.lastIndexOf('/'),a=t.slice(0,r).split('.');return[a[0],a[1],t.slice(r+1)]});
+const EX={ja:{
+'は':['わたし.watashi/S は.wa/P がくせい.gakusei/N です.desu/V','Saya (adalah) mahasiswa.'],
+'を':['みず.mizu/O を.o/P のみます.nomimasu/V','Saya minum air.'],
+'に':['がっこう.gakkou/T に.ni/P いきます.ikimasu/V','Saya pergi ke sekolah.'],
+'で':['だいがく.daigaku/T で.de/P べんきょうします.benkyou-shimasu/V','Saya belajar di universitas.'],
+'の':['わたし.watashi/S の.no/P ほん.hon/O','Buku saya.'],
+'が':['あめ.ame/S が.ga/P ふります.furimasu/V','Hujan turun.'],
+'も':['わたし.watashi/S も.mo/P がくせい.gakusei/N です.desu/V','Saya juga mahasiswa.'],
+'から':['くじ.kuji/T から.kara/P はじまります.hajimarimasu/V','Mulai sejak pukul 9.'],
+'まで':['ごじ.goji/T まで.made/P はたらきます.hatarakimasu/V','Bekerja sampai pukul 5.'],
+'と':['ともだち.tomodachi/N と.to/P いきます.ikimasu/V','Pergi bersama teman.'],
+'へ':['にほん.nihon/T へ.e/P いきます.ikimasu/V','Pergi ke Jepang.']},
+ko:{
+'은/는':['저.jeo/S 는.neun/P 학생.haksaeng/N 이에요.ieyo/V','Saya mahasiswa.'],
+'이/가':['비.bi/S 가.ga/P 와요.wayo/V','Hujan turun.'],
+'을/를':['물.mul/O 을.eul/P 마셔요.masyeoyo/V','Saya minum air.'],
+'에':['학교.hakgyo/T 에.e/P 가요.gayo/V','Saya pergi ke sekolah.'],
+'에서':['도서관.doseogwan/T 에서.eseo/P 공부해요.gongbuhaeyo/V','Saya belajar di perpustakaan.'],
+'의':['저.jeo/S 의.ui/P 책.chaek/O','Buku saya.'],
+'도':['저.jeo/S 도.do/P 학생.haksaeng/N 이에요.ieyo/V','Saya juga mahasiswa.'],
+'하고':['친구.chingu/N 하고.hago/P 가요.gayo/V','Pergi bersama teman.']}};
+const jong=s=>{const n=s.charCodeAt(s.length-1)-44032;return n>=0&&n<11172&&n%28>0};
+function tpl(c){
+ const[j,r,m]=c,k=w+'.'+d,N=x=>[j,r,x],has=l=>l.split(' ').includes(j);
+ if(lang==='ja'){
+  const an=['これ','kore','S'],wa=['は','wa','P'],des=['です','desu','V'];
+  if(['1.5','7.1','7.2','7.3'].includes(k)||(k==='7.4'&&has('あか あお くろ きいろ みどり')))return[[an,wa,N('N'),des],`Ini ${m}.`];
+  if(k==='7.4'&&has('はれ くもり'))return[[['きょう','kyou','T'],wa,N('A'),des],`Hari ini ${m}.`];
+  if(k==='7.0')return[[N('O'),['を','o','P'],['ください','kudasai','V']],`Minta ${m}.`];
+  if(k==='7.5'||k==='2.2')return[[['わたし','watashi','S'],wa,['まいにち','mainichi','T'],N('V')],`Saya setiap hari ${m}.`];
+  if(k==='2.4')return[[an,wa,N('A'),des],`Ini ${m}.`];
+  if(k==='2.5')return has('ちち はは あに あね おとうと いもうと')?[[N('S'),wa,['げんき','genki','A'],des],`${m} sehat.`]:[[N('T'),['に','ni','P'],['いきます','ikimasu','V']],`Pergi ke ${m}.`];
+ }
+ if(lang==='ko'&&w===3){
+  const[a,b]=jong(j)?['을','eul']:['를','reul'],[g,h]=jong(j)?['이','i']:['가','ga'];
+  if(d===0)return[[N('O'),[a,b,'P'],['주세요','juseyo','V']],`Tolong beri saya ${m}.`];
+  if(d===1||d===2)return[[N('S'),[g,h,'P'],['있어요','isseoyo','V']],`Ada ${m}.`];
+  if(d===3)return has('공항 은행 우체국 공원 시장 병원')?[[N('T'),['에','e','P'],['가요','gayo','V']],`Pergi ke ${m}.`]:[[N('T'),['로','ro','P'],['가요','gayo','V']],`Pergi naik ${m}.`];
+ }
+}
+const KANA={};`あ|あめ|ame|hujan
+い|いぬ|inu|anjing
+う|うみ|umi|laut
+え|えき|eki|stasiun
+お|おかね|okane|uang
+か|かさ|kasa|payung
+き|きって|kitte|perangko
+く|くつ|kutsu|sepatu
+け|けさ|kesa|pagi ini
+こ|こえ|koe|suara
+さ|さかな|sakana|ikan
+し|しお|shio|garam
+す|すし|sushi|sushi
+せ|せんせい|sensei|guru
+そ|そら|sora|langit
+た|たまご|tamago|telur
+ち|ちず|chizu|peta
+つ|つくえ|tsukue|meja
+て|てがみ|tegami|surat
+と|ともだち|tomodachi|teman
+な|なつ|natsu|musim panas
+に|にく|niku|daging
+ぬ|ぬの|nuno|kain
+ね|ねこ|neko|kucing
+の|のり|nori|rumput laut
+は|はな|hana|bunga
+ひ|ひこうき|hikouki|pesawat
+ふ|ふね|fune|kapal
+へ|へや|heya|kamar
+ほ|ほん|hon|buku
+ま|まど|mado|jendela
+み|みず|mizu|air
+む|むし|mushi|serangga
+め|めがね|megane|kacamata
+も|もも|momo|persik
+や|やま|yama|gunung
+ゆ|ゆき|yuki|salju
+よ|よる|yoru|malam
+ら|らいねん|rainen|tahun depan
+り|りんご|ringo|apel
+る|るす|rusu|tidak di rumah
+れ|れいぞうこ|reizouko|kulkas
+ろ|ろうそく|rousoku|lilin
+わ|わたし|watashi|saya
+を|みずをのむ|mizu o nomu|minum air (を = penanda objek)
+ん|ほん|hon|buku (ん selalu di tengah/akhir kata)
+が|がっこう|gakkou|sekolah
+ぎ|ぎんこう|ginkou|bank
+ぐ|ぐあい|guai|kondisi
+げ|げんき|genki|sehat
+ご|ごはん|gohan|nasi
+ざ|ざっし|zasshi|majalah
+じ|じしょ|jisho|kamus
+ず|ずっと|zutto|terus-menerus
+ぜ|ぜんぶ|zenbu|semuanya
+ぞ|ぞう|zou|gajah
+だ|だいがく|daigaku|universitas
+ぢ|はなぢ|hanaji|mimisan
+づ|つづく|tsuzuku|berlanjut
+で|でんわ|denwa|telepon
+ど|どうぶつ|doubutsu|hewan
+ば|ばら|bara|mawar
+び|びょういん|byouin|rumah sakit
+ぶ|ぶた|buta|babi
+べ|べんとう|bentou|bekal makan
+ぼ|ぼうし|boushi|topi
+ぱ|ぱん|pan|roti
+ぴ|ぴかぴか|pikapika|berkilau
+ぷ|ぷりん|purin|puding
+ぺ|ぺん|pen|pena
+ぽ|ぽけっと|poketto|saku
+きゃ|きゃく|kyaku|tamu
+きゅ|きゅうり|kyuuri|timun
+きょ|きょう|kyou|hari ini
+しゃ|しゃしん|shashin|foto
+しゅ|しゅくだい|shukudai|tugas rumah
+しょ|しょくじ|shokuji|makan
+ちゃ|おちゃ|ocha|teh
+ちゅ|ちゅうごく|chuugoku|Tiongkok
+ちょ|ちょうちょう|chouchou|kupu-kupu
+にゃ|こんにゃく|konnyaku|konnyaku
+にゅ|にゅうがく|nyuugaku|masuk sekolah
+ひゃ|ひゃく|hyaku|seratus
+ひょ|ひょう|hyou|macan tutul
+みょ|みょうじ|myouji|nama keluarga
+りゃ|りゃくご|ryakugo|singkatan
+りゅ|りゅうがく|ryuugaku|studi di luar negeri
+りょ|りょこう|ryokou|perjalanan
+ぎゃ|ぎゃく|gyaku|kebalikan
+ぎゅ|ぎゅうにく|gyuuniku|daging sapi
+ぎょ|ぎょうざ|gyouza|pangsit
+じゃ|じゃがいも|jagaimo|kentang
+じゅ|じゅぎょう|jugyou|pelajaran
+じょ|じょうず|jouzu|pandai
+びゃ|さんびゃく|sanbyaku|300
+びょ|びょうき|byouki|sakit
+ぴゃ|ろっぴゃく|roppyaku|600
+ア|アイス|aisu|es krim
+イ|インク|inku|tinta
+ウ|ウール|uuru|wol
+エ|エアコン|eakon|AC
+オ|オレンジ|orenji|jeruk
+カ|カメラ|kamera|kamera
+キ|キロ|kiro|kilo
+ク|クラス|kurasu|kelas
+ケ|ケーキ|keeki|kue
+コ|コーヒー|koohii|kopi
+サ|サラダ|sarada|salad
+シ|シャツ|shatsu|kemeja
+ス|スープ|suupu|sup
+セ|セーター|seetaa|sweter
+ソ|ソファ|sofa|sofa
+タ|タクシー|takushii|taksi
+チ|チーズ|chiizu|keju
+ツ|ツナ|tsuna|tuna
+テ|テレビ|terebi|televisi
+ト|トマト|tomato|tomat
+ナ|ナイフ|naifu|pisau
+ニ|ニュース|nyuusu|berita
+ヌ|カヌー|kanuu|kano
+ネ|ネクタイ|nekutai|dasi
+ノ|ノート|nooto|buku catatan
+ハ|ハム|hamu|ham
+ヒ|ヒーター|hiitaa|pemanas
+フ|フォーク|fooku|garpu
+ヘ|ヘリコプター|herikoputaa|helikopter
+ホ|ホテル|hoteru|hotel
+マ|マスク|masuku|masker
+ミ|ミルク|miruku|susu
+ム|ゲーム|geemu|game
+メ|メニュー|menyuu|menu
+モ|モデル|moderu|model
+ヤ|ヤード|yaado|yard
+ユ|ユーモア|yuumoa|humor
+ヨ|ヨット|yotto|kapal layar
+ラ|ラジオ|rajio|radio
+リ|リモコン|rimokon|remote
+ル|ルール|ruuru|aturan
+レ|レストラン|resutoran|restoran
+ロ|ロボット|robotto|robot
+ワ|ワイン|wain|anggur
+ン|パン|pan|roti
+ガ|ガス|gasu|gas
+ギ|ギター|gitaa|gitar
+グ|グラス|gurasu|gelas
+ゲ|ゲーム|geemu|game
+ゴ|ゴルフ|gorufu|golf
+ザ|ピザ|piza|pizza
+ジ|ジュース|juusu|jus
+ズ|ズボン|zubon|celana
+ゼ|ゼロ|zero|nol
+ゾ|ゾーン|zoon|zona
+ダ|ダンス|dansu|dansa
+デ|デザート|dezaato|makanan penutup
+ド|ドア|doa|pintu
+バ|バス|basu|bus
+ビ|ビール|biiru|bir
+ブ|ブーツ|buutsu|bot
+ベ|ベッド|beddo|tempat tidur
+ボ|ボール|booru|bola
+パ|パソコン|pasokon|komputer
+ピ|ピアノ|piano|piano
+プ|プール|puuru|kolam renang
+ペ|ペン|pen|pena
+ポ|ポスト|posuto|kotak pos
+キャ|キャベツ|kyabetsu|kol
+シャ|シャツ|shatsu|kemeja
+シュ|シュークリーム|shuukuriimu|choux cream
+ショ|ショッピング|shoppingu|belanja
+チャ|チャンス|chansu|kesempatan
+チュ|チューリップ|chuurippu|tulip
+チョ|チョコ|choko|cokelat
+ニャ|ニャー|nyaa|suara kucing (meong)
+ニュ|ニュース|nyuusu|berita
+ミャ|ミャンマー|myanmaa|Myanmar
+ミュ|ミュージック|myuujikku|musik
+リュ|リュック|ryukku|ransel
+ギャ|ギャグ|gyagu|lelucon
+ジャ|ジャム|jamu|selai
+ジュ|ジュース|juusu|jus
+ジョ|ジョギング|jogingu|jogging
+ビュ|ビュッフェ|byuffe|prasmanan
+ピュ|コンピュータ|konpyuuta|komputer
+ファ|ファン|fan|penggemar
+ティ|パーティー|paatii|pesta`.split('\n').forEach(x=>{const a=x.split('|');KANA[a[0]]=[a[1],a[2],a[3]]});
+const isSent=c=>lang==='ja'?(c[0].length>5||/(です|ます|ません|ました|ください|か|ね)$/.test(c[0])):lang==='ko'?(c[0].includes(' ')||c[0].length>6||(/(요|\?|니다)$/.test(c[0])&&c[0].length>2)):false;
+function use(c){const j=c[0];
+ if(lang==='ja'){
+  if(c[3])return/[\u30a0-\u30ff]/.test(j)?`Huruf katakana "${c[1]}": untuk menulis kata serapan dan nama asing.`:`Huruf hiragana "${c[1]}": untuk menulis kata asli Jepang, akhiran kata, dan partikel.`;
+  if(/^[\u4e00-\u9fff]$/.test(j))return'Kanji: hafalkan bentuk, bacaan, dan arti, lalu lihat pemakaiannya dalam kata gabungan.';
+  if(j.endsWith('ですか')||j.endsWith('ますか'))return'Kalimat tanya sopan: か di akhir kalimat menandai pertanyaan.';
+  if(j.endsWith('ください'))return'Dipakai untuk meminta sesuatu dengan sopan.';
+  if(j.endsWith('ませんでした'))return'Bentuk negatif lampau sopan: "tadi tidak ...".';
+  if(j.endsWith('ました'))return'Bentuk lampau sopan: sesuatu yang sudah terjadi.';
+  if(j.endsWith('ません'))return'Bentuk negatif sopan: "tidak ...".';
+  if(j.endsWith('ます'))return'Bentuk sopan untuk kebiasaan atau rencana.';
+  if(j.endsWith('です'))return'Kalimat sopan "A adalah B"; です menutup kalimat dengan sopan.';
+ }
+ if(lang==='ko'){
+  if(j.endsWith('?'))return'Kalimat tanya; nada suara naik di akhir.';
+  if(j.endsWith('주세요'))return'Dipakai untuk meminta sesuatu dengan sopan.';
+  if(j.endsWith('세요'))return'Bentuk hormat: ajakan atau perintah sopan, atau bicara tentang orang yang dihormati.';
+  if(/[았었했]어요$/.test(j))return'Bentuk lampau sopan: sesuatu yang sudah terjadi.';
+  if(/^안 /.test(j))return'Negatif dengan 안: "tidak ...".';
+  if(j.endsWith('싶어요'))return'Menyatakan keinginan: "ingin ...".';
+  if(j.endsWith('거예요'))return'Menyatakan rencana atau dugaan: "akan ...".';
+  if(j.endsWith('니다'))return'Bentuk sangat formal: presentasi, berita, atau situasi resmi.';
+  if(j.endsWith('요')&&j.length>2)return'Bentuk sopan sehari-hari yang paling umum.';
+ }}
+function tpl6(c){if(lang!=='ko'||w!==6)return;const[j,r,m]=c,N=x=>[j,r,x],S=['저','jeo','S'],ne=['는','neun','P'];
+ if(d===0){const[g,h]=jong(j)?['이','i']:['가','ga'];return[[N('S'),[g,h,'P'],['아파요','apayo','V']],`${m} saya sakit.`]}
+ if(d===1&&j.endsWith('요'))return[[S,ne,N('A')],`Saya ${m}.`];
+ if(d===3&&'회사원 의사 간호사 경찰 요리사 가수 배우 은행원 프로그래머'.split(' ').includes(j)){const[a,b]=jong(j)?['이에요','ieyo']:['예요','yeyo'];return[[S,ne,N('N'),[a,b,'V']],`Saya ${m}.`]}}
+const KJ={};`一|一月|いちがつ|Januari
+二|二人|ふたり|dua orang
+三|三月|さんがつ|Maret
+四|四月|しがつ|April
+五|五月|ごがつ|Mei
+六|六月|ろくがつ|Juni
+七|七月|しちがつ|Juli
+八|八月|はちがつ|Agustus
+九|九月|くがつ|September
+十|十月|じゅうがつ|Oktober
+百|百円|ひゃくえん|100 yen
+千|千円|せんえん|1.000 yen
+万|一万円|いちまんえん|10.000 yen
+円|五円|ごえん|5 yen
+日|日本|にほん|Jepang
+月|月曜日|げつようび|Senin
+火|火曜日|かようび|Selasa
+水|水曜日|すいようび|Rabu
+木|木曜日|もくようび|Kamis
+金|金曜日|きんようび|Jumat
+土|土曜日|どようび|Sabtu
+人|日本人|にほんじん|orang Jepang
+男|男の子|おとこのこ|anak laki-laki
+女|女の子|おんなのこ|anak perempuan
+子|子ども|こども|anak
+父|お父さん|おとうさん|ayah (orang lain)
+母|お母さん|おかあさん|ibu (orang lain)
+友|友だち|ともだち|teman
+山|富士山|ふじさん|Gunung Fuji
+川|小川|おがわ|sungai kecil
+田|田んぼ|たんぼ|sawah
+空|空気|くうき|udara
+雨|大雨|おおあめ|hujan lebat
+花|花見|はなみ|melihat bunga sakura
+天|天気|てんき|cuaca
+大|大学|だいがく|universitas
+小|小学校|しょうがっこう|sekolah dasar
+上|上手|じょうず|pandai
+下|下手|へた|kurang pandai
+中|中国|ちゅうごく|Tiongkok
+左|左手|ひだりて|tangan kiri
+右|右手|みぎて|tangan kanan
+学|学生|がくせい|mahasiswa
+校|学校|がっこう|sekolah
+先|先生|せんせい|guru
+生|生徒|せいと|murid
+本|本屋|ほんや|toko buku
+行|行く|いく|pergi
+見|見る|みる|melihat
+食|食べる|たべる|makan
+飲|飲む|のむ|minum
+年|今年|ことし|tahun ini
+時|時間|じかん|waktu
+分|十分|じゅっぷん|10 menit
+半|半分|はんぶん|setengah
+今|今日|きょう|hari ini
+何|何時|なんじ|jam berapa
+午|午前|ごぜん|pagi (AM)
+間|人間|にんげん|manusia
+前|名前|なまえ|nama
+後|午後|ごご|siang/sore (PM)
+東|東京|とうきょう|Tokyo
+西|西口|にしぐち|pintu barat
+南|南口|みなみぐち|pintu selatan
+北|北海道|ほっかいどう|Hokkaido
+外|外国|がいこく|luar negeri
+毎|毎日|まいにち|setiap hari
+来|来年|らいねん|tahun depan
+出|出口|でぐち|pintu keluar
+入|入口|いりぐち|pintu masuk
+休|休み|やすみ|libur
+言|言葉|ことば|kata
+話|電話|でんわ|telepon
+聞|新聞|しんぶん|koran
+読|読書|どくしょ|membaca buku
+書|辞書|じしょ|kamus
+買|買い物|かいもの|belanja
+高|高校|こうこう|SMA
+安|安全|あんぜん|aman
+新|新年|しんねん|tahun baru
+古|古本|ふるほん|buku bekas
+長|校長|こうちょう|kepala sekolah
+白|白い|しろい|putih
+多|多分|たぶん|mungkin
+少|少し|すこし|sedikit
+国|国語|こくご|bahasa nasional
+駅|駅前|えきまえ|depan stasiun
+店|店員|てんいん|pegawai toko
+道|道路|どうろ|jalan raya
+車|電車|でんしゃ|kereta
+電|電気|でんき|listrik
+社|会社|かいしゃ|perusahaan
+会|会議|かいぎ|rapat
+口|人口|じんこう|jumlah penduduk
+目|目的|もくてき|tujuan
+手|手紙|てがみ|surat
+足|足元|あしもと|di kaki
+力|力士|りきし|pesumo
+気|元気|げんき|sehat
+名|有名|ゆうめい|terkenal
+語|日本語|にほんご|bahasa Jepang
+立|立つ|たつ|berdiri`.split('\n').forEach(x=>{const a=x.split('|');KJ[a[0]]=[a[1],a[2],a[3]]});
+Object.entries({"これ": ["これ.kore/S は.wa/P ほん.hon/N です.desu/V", "Ini buku."], "それ": ["それ.sore/S は.wa/P ペン.pen/N です.desu/V", "Itu pena."], "あれ": ["あれ.are/S は.wa/P やま.yama/N です.desu/V", "Itu (jauh) gunung."], "ここ": ["ここ.koko/S は.wa/P がっこう.gakkou/N です.desu/V", "Di sini sekolah."], "そこ": ["そこ.soko/T に.ni/P いす.isu/S が.ga/P あります.arimasu/V", "Di situ ada kursi."], "あそこ": ["あそこ.asoko/T に.ni/P えき.eki/S が.ga/P あります.arimasu/V", "Di sana ada stasiun."], "この": ["この.kono/A ほん.hon/S は.wa/P わたしの.watashi-no/N です.desu/V", "Buku ini milik saya."], "その": ["その.sono/A ペン.pen/S は.wa/P いくら.ikura/N ですか.desu-ka/V", "Berapa harga pena itu?"], "あの": ["あの.ano/A ひと.hito/S は.wa/P せんせい.sensei/N です.desu/V", "Orang di sana itu guru."], "なに": ["これ.kore/S は.wa/P なに.nani/N ですか.desu-ka/V", "Ini apa?"], "だれ": ["あの.ano/A ひと.hito/S は.wa/P だれ.dare/N ですか.desu-ka/V", "Siapa orang itu?"], "どこ": ["えき.eki/S は.wa/P どこ.doko/N ですか.desu-ka/V", "Stasiun di mana?"], "いつ": ["しけん.shiken/S は.wa/P いつ.itsu/N ですか.desu-ka/V", "Kapan ujiannya?"], "どうして": ["どうして.doushite/T おくれましたか.okuremashita-ka/V", "Mengapa Anda terlambat?"], "どう": ["テスト.tesuto/S は.wa/P どう.dou/N でしたか.deshita-ka/V", "Bagaimana tesnya?"], "いくら": ["これ.kore/S は.wa/P いくら.ikura/N ですか.desu-ka/V", "Ini berapa harganya?"], "いくつ": ["りんご.ringo/S が.ga/P いくつ.ikutsu/N ありますか.arimasu-ka/V", "Ada berapa apel?"], "どれ": ["かばん.kaban/S は.wa/P どれ.dore/N ですか.desu-ka/V", "Tas yang mana?"]}).forEach(([k,v])=>EX.ja[k]=v);
+Object.assign(EX.ja,{"きって": ["きって.kitte/O を.o/P かいます.kaimasu/V", "Saya membeli perangko."], "ベッド": ["ベッド.beddo/S は.wa/P おおきい.ookii/A です.desu/V", "Tempat tidurnya besar."], "ケーキ": ["ケーキ.keeki/O を.o/P たべます.tabemasu/V", "Saya makan kue."], "チーム": ["チーム.chiimu/S は.wa/P つよい.tsuyoi/A です.desu/V", "Timnya kuat."], "います": ["ねこ.neko/S が.ga/P います.imasu/V", "Ada kucing."], "かぜ": ["かぜ.kaze/S が.ga/P つよい.tsuyoi/A です.desu/V", "Anginya kencang."], "だから": ["あめ.ame/S が.ga/P ふります.furimasu/V だから.dakara/T いきません.ikimasen/V", "Hujan turun, jadi saya tidak pergi."], "でも": ["たかい.takai/A です.desu/V でも.demo/T おいしい.oishii/A です.desu/V", "Mahal. Tapi enak."], "もっと": ["もっと.motto/T ゆっくり.yukkuri/A おねがいします.onegaishimasu/V", "Tolong lebih pelan lagi."], "いく": ["わたし.watashi/S は.wa/P がっこう.gakkou/T に.ni/P いく.iku/V", "Aku pergi ke sekolah."], "いった": ["わたし.watashi/S は.wa/P がっこう.gakkou/T に.ni/P いった.itta/V", "Aku sudah pergi ke sekolah."], "たべた": ["ごはん.gohan/O を.o/P たべた.tabeta/V", "Aku sudah makan nasi."], "うん": ["うん.un/V いく.iku/V", "Iya, aku pergi."], "ううん": ["ううん.uun/V いかない.ikanai/V", "Nggak, aku nggak pergi."], "ごめん": ["ごめん.gomen/V おくれた.okureta/V", "Maaf, aku terlambat."], "みぎ": ["みぎ.migi/T に.ni/P まがります.magarimasu/V", "Belok ke kanan."], "ひだり": ["ひだり.hidari/T に.ni/P まがります.magarimasu/V", "Belok ke kiri."], "きっぷ": ["きっぷ.kippu/O を.o/P かいます.kaimasu/V", "Saya membeli tiket."], "またね": ["じゃあ.jaa/T またね.matane/V", "Sampai jumpa ya."], "すごい": ["これ.kore/S は.wa/P すごい.sugoi/A", "Ini keren!"], "たぶん": ["たぶん.tabun/T あした.ashita/T いきます.ikimasu/V", "Mungkin besok saya pergi."], "はい": ["はい.hai/V わかりました.wakarimashita/V", "Ya, saya mengerti."], "いいえ": ["いいえ.iie/V わかりません.wakarimasen/V", "Tidak, saya tidak mengerti."], "わたし": ["わたし.watashi/S は.wa/P がくせい.gakusei/N です.desu/V", "Saya mahasiswa."], "あなた": ["あなた.anata/S は.wa/P せんせい.sensei/N です.desu/V", "Anda adalah guru."]});Object.assign(EX.ko,{"안녕": ["안녕.annyeong/V 내일.naeil/T 봐.bwa/V", "Hai / dadah, sampai besok."], "네": ["네.ne/V 알겠어요.algesseoyo/V", "Ya, saya mengerti."], "아니요": ["아니요.aniyo/V 괜찮아요.gwaenchanayo/V", "Tidak, tidak apa-apa."], "저": ["저.jeo/S 는.neun/P 학생.haksaeng/N 이에요.ieyo/V", "Saya mahasiswa."], "이름": ["이름.ireum/S 이.i/P 뭐예요.mwoyeyo/V", "Siapa namamu?"], "친구": ["친구.chingu/S 가.ga/P 와요.wayo/V", "Teman datang."], "선생님": ["선생님.seonsaengnim/S 이.i/P 계세요.gyeseyo/V", "Guru ada (hormat)."], "대학교": ["대학교.daehakgyo/T 에.e/P 가요.gayo/V", "Saya pergi ke universitas."], "이것": ["이것.igeot/S 은.eun/P 책.chaek/N 이에요.ieyo/V", "Ini buku."], "그것": ["그것.geugeot/S 은.eun/P 펜.pen/N 이에요.ieyo/V", "Itu pena."], "저것": ["저것.jeogeot/S 은.eun/P 산.san/N 이에요.ieyo/V", "Itu (jauh) gunung."], "여기": ["여기.yeogi/S 가.ga/P 학교.hakgyo/N 예요.yeyo/V", "Di sini sekolah."], "거기": ["거기.geogi/T 에.e/P 의자.uija/S 가.ga/P 있어요.isseoyo/V", "Di situ ada kursi."], "저기": ["저기.jeogi/T 에.e/P 역.yeok/S 이.i/P 있어요.isseoyo/V", "Di sana ada stasiun."], "뭐": ["이것.igeot/S 은.eun/P 뭐.mwo/N 예요.yeyo/V", "Ini apa?"], "누구": ["이.i/A 사람.saram/S 은.eun/P 누구.nugu/N 예요.yeyo/V", "Siapa orang ini?"], "어디": ["화장실.hwajangsil/S 은.eun/P 어디.eodi/N 예요.yeyo/V", "Toilet di mana?"], "언제": ["시험.siheom/S 은.eun/P 언제.eonje/N 예요.yeyo/V", "Kapan ujiannya?"], "왜": ["왜.wae/T 늦었어요.neujeosseoyo/V", "Mengapa terlambat?"], "어떻게": ["이거.igeo/O 어떻게.eotteoke/T 해요.haeyo/V", "Bagaimana cara melakukan ini?"], "가족": ["우리.uri/A 가족.gajok/S 은.eun/P 네 명.ne-myeong/N 이에요.ieyo/V", "Keluarga kami empat orang."], "아버지": ["아버지.abeoji/S 는.neun/P 회사원.hoesawon/N 이에요.ieyo/V", "Ayah saya pegawai kantor."], "어머니": ["어머니.eomeoni/S 는.neun/P 요리.yori/O 를.reul/P 해요.haeyo/V", "Ibu saya memasak."], "형": ["형.hyeong/S 은.eun/P 대학생.daehaksaeng/N 이에요.ieyo/V", "Kakak laki-laki saya mahasiswa."], "오빠": ["오빠.oppa/S 는.neun/P 키.ki/S 가.ga/P 커요.keoyo/A", "Kakak laki-laki saya tinggi."], "누나": ["누나.nuna/S 는.neun/P 서울.seoul/T 에.e/P 살아요.sarayo/V", "Kakak perempuan saya tinggal di Seoul."], "언니": ["언니.eonni/S 는.neun/P 친절해요.chinjeolhaeyo/A", "Kakak perempuan saya ramah."], "동생": ["동생.dongsaeng/S 은.eun/P 고등학생.godeunghaksaeng/N 이에요.ieyo/V", "Adik saya siswa SMA."], "원": ["이천.icheon/N 원.won/N 이에요.ieyo/V", "Dua ribu won."], "반": ["세 시.se-si/T 반.ban/N 이에요.ieyo/V", "Pukul 3.30."], "있어요": ["책.chaek/S 이.i/P 있어요.isseoyo/V", "Ada buku."], "없어요": ["시간.sigan/S 이.i/P 없어요.eopseoyo/V", "Tidak ada waktu."], "맑음": ["오늘.oneul/T 날씨.nalssi/S 는.neun/P 맑아요.malgayo/A", "Cuaca hari ini cerah."], "비": ["비.bi/S 가.ga/P 와요.wayo/V", "Hujan turun."], "구름": ["구름.gureum/S 이.i/P 많아요.manayo/A", "Awannya banyak."], "바람": ["바람.baram/S 이.i/P 불어요.bureoyo/V", "Angin bertiup."], "자다": ["저.jeo/S 는.neun/P 일찍.iljjik/T 자요.jayo/V", "Saya tidur lebih awal. (자다 → 자요)"], "일하다": ["저.jeo/S 는.neun/P 회사.hoesa/T 에서.eseo/P 일해요.ilhaeyo/V", "Saya bekerja di kantor. (일하다 → 일해요)"], "놀다": ["친구.chingu/N 하고.hago/P 놀아요.norayo/V", "Bermain bersama teman. (놀다 → 놀아요)"], "걷다": ["공원.gongwon/T 에서.eseo/P 걸어요.georeoyo/V", "Berjalan di taman. (걷다 → 걸어요)"], "달리다": ["매일.maeil/T 달려요.dallyeoyo/V", "Berlari setiap hari. (달리다 → 달려요)"], "씻다": ["저녁.jeonyeok/T 에.e/P 씻어요.ssiseoyo/V", "Mandi pada malam hari. (씻다 → 씻어요)"], "그리고": ["밥.bap/O 을.eul/P 먹어요.meogeoyo/V 그리고.geurigo/T 학교.hakgyo/T 에.e/P 가요.gayo/V", "Saya makan. Lalu saya pergi ke sekolah."], "그래서": ["피곤해요.pigonhaeyo/A 그래서.geuraeseo/T 자요.jayo/V", "Saya lelah, jadi saya tidur."], "하지만": ["비싸요.bissayo/A 하지만.hajiman/T 맛있어요.masisseoyo/A", "Mahal, tetapi enak."], "그런데": ["그런데.geureonde/T 지금.jigeum/T 몇 시예요.myeot-siyeyo/V", "Ngomong-ngomong, sekarang jam berapa?"], "그러면": ["그러면.geureomyeon/T 같이.gachi/T 가요.gayo/V", "Kalau begitu, ayo pergi bersama."], "갑시다": ["같이.gachi/T 학교.hakgyo/T 에.e/P 갑시다.gapsida/V", "Ayo pergi ke sekolah bersama."], "더": ["이게.ige/S 더.deo/T 좋아요.joayo/A", "Yang ini lebih bagus."], "제일": ["이게.ige/S 제일.jeil/T 좋아요.joayo/A", "Ini yang paling bagus."], "너무": ["너무.neomu/T 비싸요.bissayo/A", "Terlalu mahal."], "정말": ["정말.jeongmal/T 맛있어요.masisseoyo/A", "Benar-benar enak."], "조금": ["조금.jogeum/T 어려워요.eoryeowoyo/A", "Agak sulit."], "자주": ["자주.jaju/T 와요.wayo/V", "Sering datang."], "가끔": ["가끔.gakkeum/T 영화.yeonghwa/O 를.reul/P 봐요.bwayo/V", "Kadang-kadang menonton film."], "항상": ["항상.hangsang/T 일찍.iljjik/T 일어나요.ireonayo/V", "Selalu bangun pagi."], "혼자": ["혼자.honja/T 공부해요.gongbuhaeyo/V", "Belajar sendirian."], "갑니다": ["저.jeo/S 는.neun/P 학교.hakgyo/T 에.e/P 갑니다.gamnida/V", "Saya pergi ke sekolah. (formal)"], "고마워": ["도와줘서.dowajwoseo/V 고마워.gomawo/V", "Makasih sudah membantu."], "미안해": ["늦어서.neujeoseo/V 미안해.mianhae/V", "Maaf aku terlambat."], "괜찮아": ["나.na/S 는.neun/P 괜찮아.gwaenchana/V", "Aku nggak apa-apa."], "응": ["응.eung/V 알았어.arasseo/V", "Iya, aku paham."], "아니": ["아니.ani/V 괜찮아.gwaenchana/V", "Nggak, nggak apa-apa."], "오른쪽": ["오른쪽.oreunjjok/T 으로.euro/P 가세요.gaseyo/V", "Silakan ke arah kanan."], "왼쪽": ["왼쪽.oenjjok/T 으로.euro/P 가세요.gaseyo/V", "Silakan ke arah kiri."], "앞": ["학교.hakgyo/T 앞.ap/N 에서.eseo/P 만나요.mannayo/V", "Bertemu di depan sekolah."], "뒤": ["은행.eunhaeng/T 뒤.dwi/N 에.e/P 있어요.isseoyo/V", "Ada di belakang bank."], "옆": ["우체국.ucheguk/T 옆.yeop/N 에.e/P 있어요.isseoyo/V", "Ada di samping kantor pos."], "아파요": ["머리.meori/S 가.ga/P 아파요.apayo/V", "Kepala saya sakit."], "축구": ["저.jeo/S 는.neun/P 축구.chukgu/O 를.reul/P 좋아해요.joahaeyo/V", "Saya suka sepak bola."], "게임": ["게임.geim/O 을.eul/P 해요.haeyo/V", "Bermain game."], "여행": ["주말.jumal/T 에.e/P 여행.yeohaeng/O 을.eul/P 해요.haeyo/V", "Jalan-jalan di akhir pekan."], "회사": ["아버지.abeoji/S 는.neun/P 회사.hoesa/T 에.e/P 가요.gayo/V", "Ayah pergi ke kantor."], "일": ["오늘.oneul/T 일.il/S 이.i/P 많아요.manayo/A", "Hari ini pekerjaannya banyak."], "입다": ["옷.os/O 을.eul/P 입어요.ibeoyo/V", "Memakai baju."], "신다": ["신발.sinbal/O 을.eul/P 신어요.sineoyo/V", "Memakai sepatu."], "쓰다": ["모자.moja/O 를.reul/P 써요.sseoyo/V", "Memakai topi."], "벗다": ["신발.sinbal/O 을.eul/P 벗어요.beoseoyo/V", "Melepas sepatu."], "진짜?": ["저.jeo/S 는.neun/P 내일.naeil/T 가요.gayo/V 진짜?.jinjja/V", "Saya pergi besok. — Beneran?"], "맞아요": ["네.ne/V 맞아요.majayo/V", "Ya, betul."], "아마": ["아마.ama/T 내일.naeil/T 올 거예요.ol-geoyeyo/V", "Mungkin besok dia datang."], "글쎄요": ["글쎄요.geulsseyo/V 잘.jal/T 모르겠어요.moreugesseoyo/V", "Hmm, entahlah, saya kurang tahu."], "설마": ["설마.seolma/T 진짜.jinjja/T 예요.yeyo/V", "Masa sih, beneran?"], "대박": ["대박.daebak/V 이거.igeo/S 정말.jeongmal/T 맛있어요.masisseoyo/A", "Keren banget, ini enak sekali!"], "어머": ["어머.eomeo/V 예뻐요.yeppeoyo/A", "Astaga, cantik sekali."], "아이고": ["아이고.aigo/V 힘들어요.himdeureoyo/A", "Aduh, berat/capek sekali."], "화이팅": ["시험.siheom/T 화이팅.hwaiting/V", "Semangat untuk ujiannya!"], "배우다": ["저.jeo/S 는.neun/P 한국어.hangugeo/O 를.reul/P 배워요.baewoyo/V", "Saya belajar bahasa Korea. (배우다 → 배워요)"], "알다": ["저.jeo/S 는.neun/P 그.geu/A 사람.saram/O 을.eul/P 알아요.arayo/V", "Saya kenal orang itu. (알다 → 알아요)"], "모르다": ["저.jeo/S 는.neun/P 몰라요.mollayo/V", "Saya tidak tahu. (모르다 → 몰라요)"], "만나다": ["친구.chingu/O 를.reul/P 만나요.mannayo/V", "Bertemu teman. (만나다 → 만나요)"], "주다": ["친구.chingu/N 에게.ege/P 선물.seonmul/O 을.eul/P 줘요.jwoyo/V", "Memberi hadiah kepada teman. (주다 → 줘요)"], "받다": ["선물.seonmul/O 을.eul/P 받아요.badayo/V", "Menerima hadiah. (받다 → 받아요)"], "열다": ["문.mun/O 을.eul/P 열어요.yeoreoyo/V", "Membuka pintu. (열다 → 열어요)"], "닫다": ["창문.changmun/O 을.eul/P 닫아요.dadayo/V", "Menutup jendela. (닫다 → 닫아요)"], "끝나다": ["수업.sueop/S 이.i/P 끝나요.kkeunnayo/V", "Kelas selesai. (끝나다 → 끝나요)"], "많다": ["사람.saram/S 이.i/P 많아요.manayo/A", "Orangnya banyak."], "적다": ["돈.don/S 이.i/P 적어요.jeogeoyo/A", "Uangnya sedikit."], "길다": ["머리.meori/S 가.ga/P 길어요.gireoyo/A", "Rambutnya panjang."], "짧다": ["치마.chima/S 가.ga/P 짧아요.jjalbayo/A", "Roknya pendek."], "빠르다": ["지하철.jihacheol/S 이.i/P 빨라요.ppallayo/A", "Kereta bawah tanah cepat."], "느리다": ["인터넷.inteonet/S 이.i/P 느려요.neuryeoyo/A", "Internetnya lambat."], "맵다": ["김치.gimchi/S 가.ga/P 매워요.maewoyo/A", "Kimchi-nya pedas."], "달다": ["케이크.keikeu/S 가.ga/P 달아요.darayo/A", "Kuenya manis."], "짜다": ["국.guk/S 이.i/P 짜요.jjayo/A", "Supnya asin."], "바쁘다": ["저.jeo/S 는.neun/P 바빠요.bappayo/A", "Saya sibuk."], "드시다": ["할머니.halmeoni/S 께서.kkeseo/P 밥.bap/O 을.eul/P 드세요.deuseyo/V", "Nenek makan nasi (hormat)."], "계시다": ["선생님.seonsaengnim/S 께서.kkeseo/P 계세요.gyeseyo/V", "Guru ada di tempat (hormat)."], "성함": ["성함.seongham/S 이.i/P 어떻게.eotteoke/T 되세요.doeseyo/V", "Siapa nama Bapak/Ibu?"], "연세": ["연세.yeonse/S 가.ga/P 어떻게.eotteoke/T 되세요.doeseyo/V", "Berapa usia Bapak/Ibu?"], "댁": ["선생님.seonsaengnim/S 댁.daek/N 은.eun/P 어디.eodi/N 예요.yeyo/V", "Rumah guru di mana?"], "께서": ["아버지.abeoji/S 께서.kkeseo/P 오세요.oseyo/V", "Ayah datang (hormat)."], "더워요": ["오늘.oneul/T 은.eun/P 더워요.deowoyo/A", "Hari ini panas."], "도와요": ["친구.chingu/O 를.reul/P 도와요.dowayo/V", "Membantu teman."], "들어요": ["음악.eumak/O 을.eul/P 들어요.deureoyo/V", "Mendengarkan musik."], "걸어요": ["학교.hakgyo/T 까지.kkaji/P 걸어요.georeoyo/V", "Berjalan sampai sekolah."], "몰라요": ["저.jeo/S 는.neun/P 몰라요.mollayo/V", "Saya tidak tahu."], "빨라요": ["버스.beoseu/S 가.ga/P 빨라요.ppallayo/A", "Busnya cepat."], "불러요": ["노래.norae/O 를.reul/P 불러요.bulleoyo/V", "Menyanyikan lagu."], "바빠요": ["요즘.yojeum/T 바빠요.bappayo/A", "Belakangan ini sibuk."], "써요": ["편지.pyeonji/O 를.reul/P 써요.sseoyo/V", "Menulis surat."], "사세요": ["어디.eodi/T 에.e/P 사세요.saseyo/V", "Tinggal di mana? (hormat)"], "만드는": ["케이크.keikeu/O 를.reul/P 만드는.mandeuneun/V 사람.saram/N", "Orang yang membuat kue."], "위": ["책상.chaeksang/T 위.wi/N 에.e/P 있어요.isseoyo/V", "Ada di atas meja."], "아래": ["의자.uija/T 아래.arae/N 에.e/P 있어요.isseoyo/V", "Ada di bawah kursi."], "안": ["가방.gabang/T 안.an/N 에.e/P 있어요.isseoyo/V", "Ada di dalam tas."], "밖": ["교실.gyosil/T 밖.bak/N 에.e/P 있어요.isseoyo/V", "Ada di luar kelas."]});`にょ|にょろにょろ|nyoronyoro|meliuk-liuk
+ひゅ|ひゅうひゅう|hyuuhyuu|bunyi angin bersiul
+みゃ|みゃく|myaku|denyut nadi
+みゅ|みゅう|myuu|suara mengeong kecil
+びゅ|びゅうびゅう|byuubyuu|bunyi angin kencang
+ぴゅ|ぴゅうぴゅう|pyuupyuu|bunyi siulan angin
+ぴょ|ぴょんぴょん|pyonpyon|melompat-lompat
+ヲ|ヲタク|wotaku|otaku (penulisan lain)
+ヂ|チヂミ|chijimi|chijimi (pancake Korea)
+ヅ|ヅラ|zura|wig (bahasa gaul)
+キュ|キューブ|kyuubu|kubus
+キョ|キョロキョロ|kyorokyoro|celingak-celinguk
+ニョ|ニョッキ|nyokki|gnocchi
+ヒャ|ヒャッホー|hyahhoo|seruan gembira
+ヒュ|ヒュー|hyuu|bunyi siulan kagum
+ヒョ|ヒョウ|hyou|macan tutul
+ミョ|ミョウガ|myouga|jahe myoga
+リャ|リャマ|ryama|llama
+リョ|リョーマ|ryooma|Ryoma (nama orang)
+ギュ|ギュウドン|gyuudon|mangkuk nasi daging sapi
+ギョ|ギョーザ|gyooza|pangsit
+ビャ|ビャッコ|byakko|harimau putih
+ビョ|ビョーキ|byooki|sakit
+ピャ|ピャーピャー|pyaapyaa|bunyi berisik
+ピョ|ピョンヤン|pyonyan|Pyongyang`.split('\n').forEach(x=>{const a=x.split('|');KANA[a[0]]=[a[1],a[2],a[3]]});
+KJ['耳']=['耳たぶ','みみたぶ','cuping telinga'];
+Object.assign(EX.ja,{"きって": ["きって.kitte/O を.o/P かいます.kaimasu/V", "Saya membeli perangko."], "がっこう": ["がっこう.gakkou/T に.ni/P いきます.ikimasu/V", "Saya pergi ke sekolah."], "コーヒー": ["コーヒー.koohii/O を.o/P のみます.nomimasu/V", "Saya minum kopi."], "こんにちは": ["こんにちは.konnichiwa/V おげんきですか.ogenki-desu-ka/V", "Selamat siang. Apa kabar?"], "こんばんは": ["こんばんは.konbanwa/V いい.ii/A よる.yoru/N ですね.desu-ne/V", "Selamat malam. Malam yang indah, ya."], "さようなら": ["さようなら.sayounara/V また.mata/T あした.ashita/T", "Selamat tinggal, sampai besok."], "がくせい": ["わたし.watashi/S は.wa/P がくせい.gakusei/N です.desu/V", "Saya mahasiswa."], "せんせい": ["やまだせんせい.yamada-sensei/S は.wa/P やさしい.yasashii/A です.desu/V", "Guru Yamada baik hati."], "だいがく": ["だいがく.daigaku/T で.de/P べんきょうします.benkyou-shimasu/V", "Saya belajar di universitas."], "ともだち": ["ともだち.tomodachi/N と.to/P いきます.ikimasu/V", "Pergi bersama teman."], "いすのした": ["ねこ.neko/S は.wa/P いすのした.isu-no-shita/T に.ni/P います.imasu/V", "Kucing ada di bawah kursi."], "ちょっと…": ["あした.ashita/T は.wa/P ちょっと….chotto/V", "Besok agak… (menolak dengan halus)."], "それから": ["ごはん.gohan/O を.o/P たべます.tabemasu/V それから.sorekara/T ねます.nemasu/V", "Makan, lalu tidur."], "いちばん": ["これ.kore/S が.ga/P いちばん.ichiban/T すき.suki/A です.desu/V", "Saya paling suka yang ini."], "いかない": ["あした.ashita/T は.wa/P いかない.ikanai/V", "Besok aku nggak pergi."], "たべない": ["にく.niku/O は.wa/P たべない.tabenai/V", "Aku nggak makan daging."], "がくせいだ": ["おれ.ore/S は.wa/P がくせい.gakusei/N だ.da/V", "Aku mahasiswa."], "げんき？": ["ひさしぶり.hisashiburi/T げんき？.genki/A", "Lama tak jumpa, apa kabar?"], "ありがとう": ["たすけて.tasukete/V くれて.kurete/V ありがとう.arigatou/V", "Makasih sudah membantu."], "ねるまえに": ["ねるまえに.neru-mae-ni/T ほん.hon/O を.o/P よみます.yomimasu/V", "Sebelum tidur, saya membaca buku."], "ひまなとき": ["ひまなとき.hima-na-toki/T えいが.eiga/O を.o/P みます.mimasu/V", "Saat senggang, saya nonton film."], "もしもし": ["もしもし.moshimoshi/V たなか.tanaka/S です.desu/V", "Halo, ini Tanaka."], "きをつけて": ["きをつけて.ki-o-tsukete/V かえって.kaette/V ね.ne/P", "Hati-hati pulangnya, ya."], "なるほど": ["なるほど.naruhodo/V そう.sou/N ですか.desu-ka/V", "Oh, masuk akal, begitu ya."], "ほんとう？": ["ほんとう？.hontou/V きのう.kinou/T いった？.itta/V", "Beneran? Kemarin kamu pergi?"], "もちろん": ["もちろん.mochiron/T いきます.ikimasu/V", "Tentu saja saya pergi."], "がんばって": ["しけん.shiken/T がんばって.ganbatte/V", "Semangat untuk ujiannya!"]});Object.assign(EX.ko,{"일어나다": ["저.jeo/S 는.neun/P 일곱 시.ilgop-si/T 에.e/P 일어나요.ireonayo/V", "Saya bangun jam 7. (일어나다 → 일어나요)"], "수영하다": ["수영장.suyeongjang/T 에서.eseo/P 수영해요.suyeonghaeyo/V", "Berenang di kolam renang. (수영하다 → 수영해요)"], "요리하다": ["엄마.eomma/S 가.ga/P 요리해요.yorihaeyo/V", "Ibu memasak. (요리하다 → 요리해요)"], "청소하다": ["방.bang/O 을.eul/P 청소해요.cheongsohaeyo/V", "Membersihkan kamar. (청소하다 → 청소해요)"], "시작합시다": ["이제.ije/T 시작합시다.sijakhapsida/V", "Ayo kita mulai sekarang."], "당연하죠": ["당연하죠.dangyeonhajyo/V 같이.gachi/T 가요.gayo/V", "Tentu saja, ayo pergi bersama."], "가르치다": ["선생님.seonsaengnim/S 이.i/P 한국어.hangugeo/O 를.reul/P 가르쳐요.gareuchyeoyo/V", "Guru mengajar bahasa Korea. (가르치다 → 가르쳐요)"], "기다리다": ["버스.beoseu/O 를.reul/P 기다려요.gidaryeoyo/V", "Menunggu bus. (기다리다 → 기다려요)"], "시작하다": ["수업.sueop/S 이.i/P 시작해요.sijakhaeyo/V", "Kelas dimulai. (시작하다 → 시작해요)"], "재미있다": ["이.i/A 영화.yeonghwa/S 가.ga/P 재미있어요.jaemiisseoyo/A", "Film ini seru."], "재미없다": ["이.i/A 수업.sueop/S 은.eun/P 재미없어요.jaemieopseoyo/A", "Kelas ini membosankan."], "주무시다": ["할아버지.harabeoji/S 께서.kkeseo/P 주무세요.jumuseyo/V", "Kakek tidur (hormat)."], "말씀하시다": ["선생님.seonsaengnim/S 께서.kkeseo/P 말씀하세요.malsseumhaseyo/V", "Guru berbicara (hormat)."]});
+function tpl2(c){const[j,r,m]=c,k=w+'.'+d,N=x=>[j,r,x],has=l=>l.split(' ').includes(j),T=(a,b)=>[a,b,'T'],V=(a,b)=>[a,b,'V'],P=(a,b)=>[a,b,'P'],S=(a,b)=>[a,b,'S'],O=(a,b)=>[a,b,'O'],Nn=(a,b)=>[a,b,'N'];
+ if(lang==='ja'&&w===5&&d===2){const v=(m.match(/\((.*)\)/)||[])[1];if(v)return[[N('V'),V('ください','kudasai')],`Tolong ${v}.`]}
+ if(lang==='ko'&&w===8&&d===3&&j.endsWith('월'))return[[S('생일','saengil'),P('은','eun'),N('T'),V('이에요','ieyo')],`Ulang tahun saya ${m}.`];
+ if(lang==='ja'){const wa=P('は','wa'),des=V('です','desu'),ima=T('いま','ima');
+  if(k==='0.5'){
+   if(has('いち に さん よん ご ろく なな はち きゅう じゅう'))return[[N('N'),Nn('ばん','ban'),des],`Nomor ${m}.`];
+   if(j==='ひゃく')return[[N('N'),Nn('えん','en'),des],'100 yen.'];
+   return{いま:[[ima,Nn('なんじ','nanji'),V('ですか','desu-ka')],'Sekarang jam berapa?'],きょう:[[T('きょう','kyou'),wa,Nn('にちようび','nichiyoubi'),des],'Hari ini Minggu.'],あした:[[T('あした','ashita'),wa,Nn('げつようび','getsuyoubi'),des],'Besok Senin.'],きのう:[[T('きのう','kinou'),wa,Nn('どようび','doyoubi'),des],'Kemarin Sabtu.']}[j]}
+  if(w===4){
+   if(d===0)return[[S('これ','kore'),wa,N('N'),Nn('えん','en'),des],`Ini ${m} yen.`];
+   if(d===1&&!j.endsWith('か'))return[[ima,N('N'),des],`Sekarang ${m}.`];
+   if(d===2)return[[ima,Nn('さんじ','sanji'),N('N'),des],j==='はん'?'Sekarang pukul 3.30.':`Sekarang pukul 3 lewat ${m}.`];
+   if(d===3)return j.endsWith('ようび')?[[T('きょう','kyou'),wa,N('N'),des],`Hari ini ${m}.`]:[[S('わたし','watashi'),wa,N('T'),V('べんきょうします','benkyou-shimasu')],`Saya belajar ${m}.`];
+   if(d===4)return[[S('たんじょうび','tanjoubi'),wa,N('T'),des],`Ulang tahun saya ${m}.`];
+   if(d===5){
+    if(has('ひとつ ふたつ みっつ よっつ いつつ'))return[[O('りんご','ringo'),P('を','o'),N('N'),V('ください','kudasai')],`Minta apel, ${m}.`];
+    if(has('ひとり ふたり さんにん'))return[[Nn('がくせい','gakusei'),P('が','ga'),N('N'),V('います','imasu')],`Ada mahasiswa, ${m}.`];
+    if(j==='いちまい')return[[O('かみ','kami'),P('を','o'),N('N'),V('ください','kudasai')],`Minta kertas, ${m}.`];
+    if(j==='いっぽん')return[[O('ペン','pen'),P('を','o'),N('N'),V('ください','kudasai')],`Minta pena, ${m}.`];
+    if(j==='いっぴき')return[[Nn('ねこ','neko'),P('が','ga'),N('N'),V('います','imasu')],`Ada kucing, ${m}.`]}}
+ }
+ if(lang==='ko'){const ne=P('는','neun'),sub=S('저','jeo'),ig=S('이것','igeot'),eun=P('은','eun'),ieyo=V('이에요','ieyo');
+  if(w===1){
+   if(d===0)return[[N('N'),Nn('번','beon'),ieyo],`Nomor ${m}.`];
+   if(d===1){const q={하나:['한','han'],둘:['두','du'],셋:['세','se'],넷:['네','ne']}[j]||[j,r];return[[Nn(q[0],q[1]),Nn('개','gae'),V('주세요','juseyo')],`Minta ${m} buah.`]}
+   if(d===2&&j!=='원')return[[N('N'),Nn('원','won'),ieyo],`${m} won.`];
+   if(d===3&&j.endsWith('시'))return[[T('지금','jigeum'),N('N'),V('예요','yeyo')],`Sekarang ${m}.`];
+   if(d===4)return[[T('오늘','oneul'),eun,N('N'),ieyo],`Hari ini ${m}.`];
+   if(d===5)return has('오늘 어제 내일 지금')?[[sub,ne,N('T'),V('공부해요','gongbuhaeyo')],`Saya belajar ${m}.`]:[[sub,ne,N('T'),P('에','e'),V('공부해요','gongbuhaeyo')],`Saya belajar pada ${m}.`]}
+  if(w===2){
+   if(d===1||d===2)return[[sub,ne,N('V')],`Saya ${m}.`];
+   if(d===4)return[[ig,eun,N('A')],`Ini ${m}.`]}
+  if(w===3&&d===4&&!has('맑음 비 구름 바람'))return[[ig,eun,N('N'),ieyo],`Ini ${m}.`];
+  if(w===6&&d===4&&has('옷 바지 치마 신발 모자 안경')){const a=jong(j)?['을','eul']:['를','reul'];return[[N('O'),P(...a),V('주세요','juseyo')],`Tolong beri saya ${m}.`]}
+  if(w===6&&d===5){const a=jong(j)?['을','eul']:['를','reul'];return[[sub,ne,N('O'),P(...a),V('좋아해요','joahaeyo')],`Saya suka ${m}.`]}
+ }}
+const exOf=c=>{const k=D.slice(0,-1).findIndex(x=>x[2].includes(c));if(d===D.length-1&&k>=0){const o=d;d=k;try{return exOf1(c)}finally{d=o}}return exOf1(c)};
+const exOf1=c=>{if(lang==='en')return;if(c[3]){const k=KANA[c[0]];if(lang==='ja'&&k)return[[[k[0],k[1],'N']],k[2]];const y=lang==='ja'&&c[0].length>1&&EX.ja[c[0]];return y?[E(y[0]),y[1]]:void 0}const x=EX[lang][c[0]];if(x)return[E(x[0]),x[1]];if(lang==='ja'&&KJ[c[0]]){const k=KJ[c[0]];return[[[k[0],k[1],'N']],k[2]]}return tpl(c)||tpl6(c)||tpl2(c)};
+function hl(t,wd,cls){
+ const esc=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&'),f=wd.split(' ')[0].replace(/[^\w’'-]/g,'');
+ const m=t.match(new RegExp(esc(wd),'i'))||(f&&t.match(new RegExp('\\b'+esc(f.length>5?f.slice(0,-2):f)+'\\w*','i')));
+ const e=el('span','',cls);if(!m){e.textContent=t;return e}
+ e.append(t.slice(0,m.index),el('b',m[0],'hl'),t.slice(m.index+m[0].length));return e}
 function show(){
  const c=order[i],h=$('card');h.replaceChildren();
  if(!back)h.append(el('span',c[0],'jp'+(c[0].length>3?' long':'')),el('span',`Kartu ${i+1} dari ${order.length}`,'mut'),el('span',c[3]?'Ketuk untuk lihat cara baca':'Ketuk untuk lihat arti','hint'));
- else h.append(el('span',lang==='en'?'Contoh':'Cara baca','mut'),el('span',c[1],'ro'),el('span','Arti / keterangan','mut'),el('span',c[2]),el('span','Ketuk untuk kembali','hint'));
+ else{const x=exOf(c);h.append(el('span',lang==='en'?'Contoh':'Cara baca','mut'),lang==='en'?hl(c[1],c[0],'ro'):el('span',c[1],'ro'),el('span','Arti / keterangan','mut'),el('span',c[2]),el('span','Kegunaan dan pemakaian','mut'),el('span',[use(c),D[d][0]+': '+D[d][1]].filter(Boolean).join(' — ')));
+  if(x){const bx=el('span','','ex');x[0].forEach(([a,b,r])=>{const t=el('span','','tok r-'+r);t.title=RN[r];t.append(el('b',a),el('i',b));bx.append(t)});h.append(el('span',x[0].length<2?'Contoh kata':'Contoh kalimat','mut'),bx,el('span',x[1],'mut'))}
+  else if(lang!=='en'&&!c[3]&&isSent(c))h.append(el('span','Kartu ini sudah berupa kalimat utuh, jadi ia sendiri contoh pemakaiannya.','mut'))
+  h.append(el('span','Ketuk untuk kembali','hint'))}
  $('know').setAttribute('aria-pressed',known.has(key(c)));
  $('know').textContent=known.has(key(c))?'Sudah hafal':'Tandai hafal';
 }
@@ -425,7 +865,7 @@ document.addEventListener('click',e=>{if(!$('dd').contains(e.target))openMenu(fa
 $('dd').onkeydown=e=>{if(e.key==='Escape'){openMenu(false);$('weekbtn').focus()}};
 function setLang(l){lang=l;const L=LANGS[l];WEEKS=L.weeks;try{localStorage.setItem('nhlang',l)}catch(e){}
  $('head').textContent=`${L.head} ${WEEKS.length} Minggu`;$('script').textContent=L.script;$('script').lang=l;$('sub').textContent=L.sub||`Belajar dasar bahasa ${L.name}, sekitar 30–45 menit per hari.`;
- $('langbtn').textContent=`Bahasa: ${L.name}`;[...$('langs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
+ $('langbtn').textContent=`Bahasa: ${L.name}`;$('legend').hidden=l==='en';[...$('langs').children].forEach(b=>b.setAttribute('aria-pressed',b.dataset.l===l));
  $('weeks').replaceChildren();WEEKS.forEach(([name],k)=>{const b=el('button',`Minggu ${k+1}: ${name}`);b.onclick=()=>{pick(k);openMenu(false);$('weekbtn').focus()};$('weeks').append(b)});
  openMenu(false);pick(0)}
 const openLang=v=>{$('langs').hidden=!v;$('langbtn').setAttribute('aria-expanded',v)};
