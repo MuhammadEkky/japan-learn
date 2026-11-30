@@ -200,7 +200,21 @@ const W10=week([
 const SAY={は:'わ',へ:'え'};
 '一いち 二に 三さん 四よん 五ご 六ろく 七なな 八はち 九きゅう 十じゅう 百ひゃく 千せん 万まん 円えん 日ひ 月つき 火ひ 水みず 木き 金かね 土つち 人ひと 男おとこ 女おんな 子こ 父ちち 母はは 友とも 山やま 川かわ 田た 空そら 雨あめ 花はな 天てん 大おおきい 小ちいさい 上うえ 下した 中なか 左ひだり 右みぎ 学がく 校こう 先せん 生せい 本ほん 行いく 見みる 食たべる 飲のむ'.split(' ').forEach(x=>SAY[x[0]]=x.slice(1));
 W7.forEach(h=>h[2].forEach(c=>{if(c.length>3)SAY[c[0]]=c.pop()}));
-let WEEKS=[['Hiragana',D],['Katakana',W2],['Tata bahasa',W3],['Kanji',W4],['Angka dan waktu',W5],['Tata bahasa lanjutan',W6],['Kanji lanjutan',W7],['Kosakata',W8],['Pola kalimat',W9],['Percakapan situasi',W10]];
+const W11=week([
+['Kata benda umum','Buat satu kalimat pendek dengan pola ___です.',P('ひと|hito|orang;ともだち|tomodachi|teman;かぞく|kazoku|keluarga;なまえ|namae|nama;しごと|shigoto|pekerjaan;おかね|okane|uang;じかん|jikan|waktu;ところ|tokoro|tempat;もの|mono|benda;ことば|kotoba|kata / bahasa;はなし|hanashi|cerita / pembicaraan;りゆう|riyuu|alasan')],
+['Kata kerja sering 1','Bentuk kamus. Ganti akhiran る dengan ます untuk kelompok 2.',P('いく|iku|pergi;くる|kuru|datang;たべる|taberu|makan;のむ|nomu|minum;みる|miru|melihat;きく|kiku|mendengar / bertanya;よむ|yomu|membaca;かく|kaku|menulis;はなす|hanasu|berbicara;かう|kau|membeli;する|suru|melakukan;ある|aru|ada (benda)')],
+['Kata kerja sering 2','いる untuk makhluk hidup, ある untuk benda.',P('いる|iru|ada (makhluk hidup);わかる|wakaru|mengerti;しる|shiru|tahu;おしえる|oshieru|mengajar / memberi tahu;ならう|narau|belajar (dari guru);つかう|tsukau|memakai;まつ|matsu|menunggu;あう|au|bertemu;かえる|kaeru|pulang;はいる|hairu|masuk;でる|deru|keluar;すむ|sumu|tinggal')],
+['Kata sifat い','Semua berakhiran い. Pasangkan dengan lawan katanya.',P('おおきい|ookii|besar;ちいさい|chiisai|kecil;あたらしい|atarashii|baru;ふるい|furui|lama / tua;たかい|takai|mahal / tinggi;やすい|yasui|murah;おいしい|oishii|enak;むずかしい|muzukashii|sulit;やさしい|yasashii|mudah / baik hati;いそがしい|isogashii|sibuk;たのしい|tanoshii|menyenangkan;あつい|atsui|panas')],
+['Kata sifat な dan keterangan','Kata sifat な memakai な sebelum kata benda: きれいな うち.',P('きれい|kirei|cantik / bersih;しずか|shizuka|tenang;にぎやか|nigiyaka|ramai;ゆうめい|yuumei|terkenal;べんり|benri|praktis;げんき|genki|sehat / bersemangat;すき|suki|suka;きらい|kirai|tidak suka;じょうず|jouzu|pandai;へた|heta|kurang pandai;とても|totemo|sangat;ちょっと|chotto|sedikit')],
+['Waktu dan frekuensi','あまり dan ぜんぜん selalu dipakai dengan bentuk negatif.',P('いつも|itsumo|selalu;よく|yoku|sering;ときどき|tokidoki|kadang-kadang;あまり|amari|tidak begitu (negatif);ぜんぜん|zenzen|sama sekali tidak;もう|mou|sudah;まだ|mada|masih / belum;すぐ|sugu|segera;いま|ima|sekarang;あとで|ato de|nanti;まえ|mae|sebelum / depan;あと|ato|setelah / belakang')],
+],'Buat kalimat dari kosakata minggu ini.');
+const W12=week([
+['Kanji kegiatan','Hafalkan bentuk dan arti. Bacaan lain dipelajari dalam kata gabungan.',P('食|taberu|makan;飲|nomu|minum;見|miru|melihat;行|iku|pergi;来|kuru|datang;休|yasumu|istirahat;読|yomu|membaca;書|kaku|menulis;買|kau|membeli;聞|kiku|mendengar')],
+['Kanji orang dan keluarga','Perhatikan 女 dan 子 yang membentuk banyak kanji lain.',P('父|chichi|ayah (sendiri);母|haha|ibu (sendiri);子|ko|anak;男|otoko|laki-laki;女|onna|perempuan;友|tomo|teman;先|sen|dulu / lebih dulu;生|sei|hidup / lahir;名|na|nama;私|watashi|saya')],
+['Kanji tempat dan waktu','Sering muncul di papan petunjuk dan jadwal.',P('国|kuni|negara;店|mise|toko;駅|eki|stasiun;今|ima|sekarang;午|go|siang;前|mae|depan / sebelum;後|ato|belakang / setelah;間|aida|antara / selang;毎|mai|setiap;週|shuu|minggu')],
+['Kanji sifat dan warna','Kata sifat dan warna dasar.',P('高|takai|tinggi / mahal;安|yasui|murah / tenang;新|atarashii|baru;古|furui|lama;多|ooi|banyak;少|sukunai|sedikit;長|nagai|panjang;白|shiro|putih;赤|aka|merah;青|ao|biru')],
+],'Campuran kanji tambahan.');
+let WEEKS=[['Hiragana',D],['Katakana',W2],['Tata bahasa',W3],['Kanji',W4],['Angka dan waktu',W5],['Tata bahasa lanjutan',W6],['Kanji lanjutan',W7],['Kosakata',W8],['Pola kalimat',W9],['Percakapan situasi',W10],['Kosakata sering',W11],['Kanji tambahan',W12]];
 
 // Korea (tanpa pelajaran Hangul)
 const kw=days=>week(days,'Campuran materi minggu ini.');
@@ -276,6 +290,21 @@ const KO=[
 ['Bulan dan tanggal','Pakai angka Sino-Korea + 월/일. Perhatikan: Juni = 유월, Oktober = 시월.',P('일월|irwol|Januari;이월|iwol|Februari;삼월|samwol|Maret;사월|sawol|April;오월|owol|Mei;유월|yuwol|Juni;칠월|chirwol|Juli;팔월|parwol|Agustus;구월|guwol|September;시월|siwol|Oktober;십일월|sibirwol|November;십이월|sibiwol|Desember;팔월 십칠 일|parwol sipchil il|17 Agustus;오늘이 며칠이에요?|oneuri myeochirieyo|hari ini tanggal berapa?;생일이 언제예요?|saengiri eonjeyeyo|kapan ulang tahunmu?;이천이십육 년|icheonisimnyuk nyeon|tahun 2026')],
 ['Partikel dan posisi','에서...까지 untuk tempat, 부터...까지 untuk waktu. Posisi: benda + 위에/안에 + 있어요.',P('친구한테 선물을 줘요|chinguhante seonmureul jwoyo|memberi hadiah kepada teman;엄마에게 전화해요|eommaege jeonhwahaeyo|menelepon ibu (에게 lebih formal);아홉 시부터 다섯 시까지|ahop sibuteo daseot sikkaji|dari jam 9 sampai jam 5;집에서 학교까지|jibeseo hakgyokkaji|dari rumah sampai sekolah;버스로 가요|beoseuro gayo|pergi naik bus;한국어로 말해요|hangugeoro malhaeyo|berbicara dalam bahasa Korea;물만 마셔요|mulman masyeoyo|hanya minum air;위|wi|atas;아래|arae|bawah;안|an|dalam;밖|bak|luar;책상 위에 있어요|chaeksang wie isseoyo|ada di atas meja')],
 ['Waktu dan akhiran obrolan','-는데 = memberi latar dulu, -네요 = baru menyadari / kagum, -죠? = ..., kan?',P('밥 먹기 전에|bap meokgi jeone|sebelum makan;수업이 끝난 후에|sueobi kkeunnan hue|sesudah kelas selesai;한국에 갔을 때|hanguge gasseul ttae|waktu pergi ke Korea;시간이 있을 때|sigani isseul ttae|saat ada waktu;어렸을 때|eoryeosseul ttae|waktu kecil;오늘 날씨가 좋네요|oneul nalssiga jonneyo|wah, cuaca hari ini bagus, ya;정말 맛있네요|jeongmal masinneyo|wah, enak sekali, ya;맛있죠?|masitjyo|enak, kan?;내일 시험이죠?|naeil siheomijyo|besok ujian, kan?;배가 고픈데 같이 먹을래요?|baega gopeunde gachi meogeullaeyo|saya lapar nih, mau makan bareng?;어제 영화를 봤는데 재미있었어요|eoje yeonghwareul bwanneunde jaemiisseosseoyo|kemarin saya nonton film, ternyata seru')]
+])],
+['Hangul (abjad)',kw([
+['Vokal dasar','Hangul terdiri dari 24 huruf. Mulai dari 10 vokal dasar. Tarikan horizontal atau vertikal menentukan bunyi.',K('ㅏ:a ㅑ:ya ㅓ:eo ㅕ:yeo ㅗ:o ㅛ:yo ㅜ:u ㅠ:yu ㅡ:eu ㅣ:i')],
+['Konsonan dasar','Konsonan menggambarkan bentuk mulut. ㅇ di depan suku kata tidak berbunyi.',K('ㄱ:g/k ㄴ:n ㄷ:d/t ㄹ:r/l ㅁ:m ㅂ:b/p ㅅ:s ㅇ:diam/ng ㅈ:j ㅊ:ch')],
+['Konsonan tambahan dan ganda','ㅋ ㅌ ㅍ berbunyi dengan hembusan napas. ㄲ ㄸ ㅃ ㅆ ㅉ ditekan tanpa hembusan.',K('ㅋ:k ㅌ:t ㅍ:p ㅎ:h ㄲ:kk ㄸ:tt ㅃ:pp ㅆ:ss ㅉ:jj')],
+['Vokal gabungan','Dua vokal dibaca bersambung. ㅐ dan ㅔ hampir sama bunyinya di percakapan.',K('ㅐ:ae ㅔ:e ㅒ:yae ㅖ:ye ㅘ:wa ㅙ:wae ㅚ:oe ㅝ:wo ㅞ:we ㅟ:wi ㅢ:ui')],
+['Suku kata','Konsonan + vokal membentuk satu suku kata. Konsonan di kiri atau atas, vokal di kanan atau bawah.',K('가:ga 나:na 다:da 라:ra 마:ma 바:ba 사:sa 아:a 자:ja 차:cha 카:ka 타:ta 파:pa 하:ha')],
+['Membaca kata sederhana','Baca per suku kata, lalu gabungkan.',P('나라|nara|negara;아이|ai|anak;우유|uyu|susu;오이|oi|mentimun;어머니|eomeoni|ibu;아버지|abeoji|ayah;바나나|banana|pisang;커피|keopi|kopi;모자|moja|topi;가수|gasu|penyanyi;하나|hana|satu;지도|jido|peta')],
+['Batchim (konsonan akhir)','Konsonan di bawah suku kata disebut batchim. Dibaca singkat dan tidak dilepas.',P('밥|bap|nasi;물|mul|air;집|jip|rumah;책|chaek|buku;산|san|gunung;말|mal|kata / kuda;꽃|kkot|bunga;닭|dak|ayam;한국|hanguk|Korea;음악|eumak|musik;학교|hakgyo|sekolah;사랑|sarang|cinta')],
+])],
+['Kosakata sering',kw([
+['Kata benda yang sering muncul','Buat satu kalimat pendek untuk tiap kata.',P('사람|saram|orang;시간|sigan|waktu;일|il|pekerjaan / hal;집|jip|rumah;돈|don|uang;물|mul|air;음식|eumsik|makanan;길|gil|jalan;나라|nara|negara;이야기|iyagi|cerita;생각|saenggak|pikiran;이유|iyu|alasan')],
+['Kata kerja yang sering muncul','Bentuk kamus berakhiran 다. Ganti 다 dengan 요 untuk bentuk sopan.',P('가다|gada|pergi;오다|oda|datang;먹다|meokda|makan;마시다|masida|minum;보다|boda|melihat;하다|hada|melakukan;알다|alda|tahu;모르다|moreuda|tidak tahu;주다|juda|memberi;받다|batda|menerima;만나다|mannada|bertemu;기다리다|gidarida|menunggu')],
+['Kata sifat yang sering muncul','Pasangkan dengan lawan katanya.',P('크다|keuda|besar;작다|jakda|kecil;많다|manta|banyak;적다|jeokda|sedikit;좋다|jota|bagus;나쁘다|nappeuda|buruk;쉽다|swipda|mudah;어렵다|eoryeopda|sulit;빠르다|ppareuda|cepat;느리다|neurida|lambat;비싸다|bissada|mahal;싸다|ssada|murah')],
+['Keterangan dan penghubung','Kata kecil yang membuat kalimat mengalir.',P('그리고|geurigo|dan / lalu;그런데|geureonde|tetapi / ngomong-ngomong;그래서|geuraeseo|jadi;하지만|hajiman|namun;아주|aju|sangat;너무|neomu|terlalu / sangat;조금|jogeum|sedikit;많이|mani|banyak;항상|hangsang|selalu;자주|jaju|sering;가끔|gakkeum|kadang-kadang;벌써|beolsseo|sudah')],
 ])]
 ];
 // Inggris: persiapan IELTS / TOEFL. Format kartu: kata | contoh kalimat | arti
